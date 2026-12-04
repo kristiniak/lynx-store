@@ -96,7 +96,10 @@ a{color:var(--cyan)}
 .shophead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font:600 16px Rajdhani,sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
-.subs{display:flex;gap:8px;flex-wrap:wrap;width:100%;padding-top:4px}
+.dd{position:relative;display:inline-block}
+.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:15;min-width:100%;background:var(--panel);border:1px solid var(--cyan);box-shadow:var(--glowC);border-radius:14px;padding:6px;display:grid;gap:4px}
+.ddm button{font:600 16px Rajdhani,sans-serif;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--mute);text-align:start;cursor:pointer;white-space:nowrap}
+.ddm button:hover,.ddm button[aria-pressed=true]{background:#22d3ff1a;color:var(--ink)}
 .chip.sm{min-height:36px;font-size:15px}
 .chip[aria-pressed=true]{border-color:var(--cyan);color:var(--ink);box-shadow:var(--glowC)}
 .search{font:16px Rajdhani,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:min(100%,240px)}
@@ -272,16 +275,18 @@ const advDay=p=>{const m=String(p.name).match(/^\s*day\s*(\d{1,2})\b/i);return m
 const ADV="Advent Calendar",SEASON="Seasonal Specials";
 const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
-const today=()=>{if(location.hash==="#advent-test")try{sessionStorage.setItem("advTest","1")}catch(e){}
+const EDIT=new URLSearchParams(location.search).has("edit");
+const today=()=>{if(EDIT)return 24;if(location.hash==="#advent-test")try{sessionStorage.setItem("advTest","1")}catch(e){}
   let t=false;try{t=sessionStorage.getItem("advTest")==="1"}catch(e){}if(t)return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
 let advPk=[];
-let cats=[],pk=[],cat="All",sub="",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
+let cats=[],pk=[],cat="All",sub="",openDD=null,q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
 const hasSub=n=>pk.some(p=>p._cat===n&&p._sub)||(n===SEASON&&pk.some(p=>p._day));
 function render(){
-  const subs=cat==="All"?[]:[...new Set(pk.filter(p=>p._cat===cat&&p._sub).map(p=>p._sub).concat(cat===SEASON&&pk.some(p=>p._day)?[ADV]:[]))];
-  $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(n)}${hasSub(n)?(n===cat?" ▴":" ▾"):""}</button>`).join("")
-    +(subs.length?`<span class="subs">${subs.map(n=>`<button class="chip sm" aria-pressed="${n===sub}" data-s="${esc(n)}">${esc(n)}</button>`).join("")}</span>`:"");
+  const subsOf=n=>[...new Set(pk.filter(p=>p._cat===n&&p._sub).map(p=>p._sub).concat(n===SEASON&&pk.some(p=>p._day)?[ADV]:[]))];
+  $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>{const sl=n==="All"?[]:subsOf(n);
+    const btn=`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}"${sl.length?` aria-expanded="${openDD===n}"`:""}>${esc(n)}${n===cat&&sub?" › "+esc(sub):""}${sl.length?(openDD===n?" ▴":" ▾"):""}</button>`;
+    return sl.length?`<span class="dd">${btn}${openDD===n?`<div class="ddm">${sl.map(x=>`<button aria-pressed="${n===cat&&x===sub}" data-s="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}</span>`:btn}).join("");
   const list=pk.filter(p=>(cat==="All"||(cat===SEASON&&sub===ADV?p._day:(cat===SEASON&&!sub&&p._day)||(p._cat===cat&&(!sub||p._sub===sub))))&&(!q||dn(p).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(p=>{
     const disc=Number(p.base_price)>Number(p.total_price);
@@ -380,12 +385,14 @@ function showProduct(id){
   <div><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h1>${esc(dn(p))}</h1>
   <span class="price">${Number(p.base_price)>Number(p.total_price)?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span>
   <button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button>
-  <div class="desc">${clean(p.description)}</div></div></div>${window.LynxBlocks?LynxBlocks.render(p._blocks):""}`;
+  <div class="desc">${clean(p.description)}</div></div></div><div id="lbWrap">${window.LynxBlocks?LynxBlocks.render(p._blocks):""}</div>`;
+  if(window.LynxEditor)LynxEditor.mount(p);
 }
 function route(){
   const h=location.hash.slice(1),m=h.match(/^package-(\d+)$/);
   $("#productPage").hidden=!m;$("#home").hidden=!!m;
   if(m){showProduct(m[1]);window.scrollTo(0,0);return}
+  if(window.LynxEditor)LynxEditor.idle();
   document.title="LYNX STORE";
   const el=h&&document.getElementById(h);if(el)el.scrollIntoView();
 }
@@ -407,11 +414,12 @@ function advent(){
     return `<button class="door${nick?" nick":""}${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${nick?'<small style="color:var(--pink)">St. Nicholas</small>':""}${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
 }
 
+document.addEventListener("click",e=>{if(openDD&&!e.target.closest(".dd")){openDD=null;render()}});
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.g){$("#ppMain").src=t.dataset.g;document.querySelectorAll(".gal button").forEach(b=>b===t?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))}
-  else if(t.dataset.c){cat=t.dataset.c;sub="";render()}
-  else if(t.dataset.s!==undefined){sub=sub===t.dataset.s?"":t.dataset.s;render()}
+  else if(t.dataset.c){const n=t.dataset.c;openDD=t.hasAttribute("aria-expanded")&&openDD!==n?n:null;cat=n;sub="";render()}
+  else if(t.dataset.s!==undefined){sub=t.dataset.s;openDD=null;render()}
   else if(t.dataset.a){closeModal();add(t.dataset.a)}
   else if(t.dataset.v)view(t.dataset.v);
   else if(t.dataset.r)remove(t.dataset.r);
@@ -440,6 +448,8 @@ async function loadContent(){
   }catch(e){}
 }
 loadContent();
+window.LYNX={ovr:()=>OVR,rerender:()=>route()};
+if(EDIT){const sc=document.createElement("script");sc.src="editor.js?v="+Date.now();document.body.appendChild(sc)}
 advent();route();
 load().then(async()=>{
   route();
