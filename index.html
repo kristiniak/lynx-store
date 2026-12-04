@@ -110,7 +110,10 @@ a{color:var(--cyan)}
 @media(max-width:800px){.adv{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:460px){.adv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .door{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--mute);font:800 clamp(20px,3vw,30px) Orbitron,sans-serif;cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;padding:6px;text-align:center;position:relative}
-.door small{font:600 13px Rajdhani,sans-serif;line-height:1.15}
+.door small{font:600 13px Rajdhani,sans-serif;line-height:1.15;position:relative}
+.door span.n{position:relative}
+.door.has{background-size:cover;background-position:center}
+.door.has::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(#05020a33,#05020ae6)}
 .door.open{border-color:var(--cyan);color:var(--ink);box-shadow:var(--glowC)}
 .door.today{border-color:var(--pink);box-shadow:var(--glowP);animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 2px #ff2bd6}}
@@ -121,9 +124,8 @@ a{color:var(--cyan)}
 </style>
 <section class="band" id="advent"><div class="wrap">
   <h2>Winter Advent</h2>
-  <p class="lead">A new drop every day from 1 to 24 December. Free doors are on us, paid doors come with a free bonus piece. Come back daily.</p>
+  <p class="lead">Every day from 1 to 24 December a new winter item unlocks. Some days are free, some are paid. Come back daily so you don't miss one.</p>
   <div class="adv" id="adv"></div>
-  <p class="note">Door names below are sample content — edit the ADVENT list in the config.</p>
 </div></section>
 
 <style>
@@ -205,15 +207,11 @@ const CONFIG = {
   CURRENCY_FALLBACK: "EUR",
   ADVENT_MONTH: 12 // December
 };
-/* One entry per day. free:true = free door. packageId = Tebex package to open (optional). */
-const ADVENT = [
-  {t:"Snowy cupcake prop",free:true},{t:"Winter dog vest",free:false},{t:"Hot cocoa anim",free:true},{t:"Mikuláš ped",free:false},
-  {t:"Sled prop",free:true},{t:"Mikuláš drop",free:false},{t:"Scarf pack",free:true},{t:"Snowman prop",free:true},
-  {t:"Ice skating anim",free:false},{t:"Beanie pack",free:true},{t:"Winter jacket",free:false},{t:"Gift box props",free:true},
-  {t:"Husky ped",free:false},{t:"Candle props",free:true},{t:"Snowball anim",free:true},{t:"Puffer set",free:false},
-  {t:"Lantern props",free:true},{t:"Gloves pack",free:true},{t:"Reindeer ped",free:false},{t:"Cookie tray prop",free:true},
-  {t:"Ski outfit",free:false},{t:"Fireplace prop",free:true},{t:"Carol anim pack",free:true},{t:"Christmas drop",free:false}
-];
+/* ADVENT CALENDAR — nothing to edit here.
+   In Tebex create a category whose name contains "Advent".
+   Name each package in it "Day 5 - Snowy Cupcake" (the number = the day).
+   Photo, price (0 = free) and file all come from the Tebex package.
+   A package stays hidden until its day arrives. */
 /* ================================================================ */
 
 const API="https://headless.tebex.io/api", T=CONFIG.TEBEX_PUBLIC_TOKEN.trim(), LIVE=!!T;
@@ -237,9 +235,15 @@ const DEMO=[
   {name:"Peds",packages:[{id:1,name:"Harley — Husky Ped",total_price:12.99,base_price:12.99,currency:"EUR",description:"<p>Fully rigged husky ped with custom fur and idle animations.</p>"},{id:2,name:"K9 Vest Pack",total_price:7.5,base_price:9.99,currency:"EUR",description:"<p>Tactical dog vest with helmet flashlight. Fits all our dog peds.</p>"}]},
   {name:"Props",packages:[{id:3,name:"Christmas Cupcake",total_price:0,base_price:0,currency:"EUR",description:"<p>Low-poly cupcake prop (~1500 tris), free.</p>"},{id:4,name:"Café Food Pack",total_price:5.99,base_price:5.99,currency:"EUR",description:"<p>20 food and drink props for cafés and restaurants.</p>"}]},
   {name:"Animations",packages:[{id:5,name:"Street Talk Anim Pack",total_price:6.99,base_price:6.99,currency:"EUR",description:"<p>12 conversation and idle animations for roleplay.</p>"}]},
-  {name:"Clothing",packages:[{id:6,name:"Winter Puffer Set",total_price:8.99,base_price:8.99,currency:"EUR",description:"<p>Male and female puffer jackets in 10 colours.</p>"}]}
+  {name:"Clothing",packages:[{id:6,name:"Winter Puffer Set",total_price:8.99,base_price:8.99,currency:"EUR",description:"<p>Male and female puffer jackets in 10 colours.</p>"}]},
+  {name:"Advent Calendar",packages:[{id:7,name:"Day 1 - Snowy Cupcake",total_price:0,base_price:0,currency:"EUR",description:"<p>Free winter cupcake prop.</p>"},{id:8,name:"Day 2 - Winter Dog Vest",total_price:4.99,base_price:4.99,currency:"EUR",description:"<p>Warm vest for dog peds.</p>"}]}
 ];
 
+const isAdv=n=>/advent/i.test(n||"");
+const advDay=p=>{const m=String(p.name).match(/day\s*(\d{1,2})/i);return m?Number(m[1]):0};
+const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
+const today=()=>{const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
+let advPk=[];
 let cats=[],pk=[],cat="All",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
 function render(){
@@ -253,9 +257,12 @@ function render(){
     :`<div class="empty">No items match.</div>`;
 }
 function setData(data){
-  cats=data.filter(c=>(c.packages||[]).length);
+  const d=today();
+  advPk=data.filter(c=>isAdv(c.name)).flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:c.name,_day:advDay(p)}))).filter(p=>p._day);
+  cats=data.map(c=>isAdv(c.name)?{...c,packages:(c.packages||[]).filter(p=>{const x=advDay(p);return x&&x<=d})}:c).filter(c=>(c.packages||[]).length);
   pk=cats.flatMap(c=>c.packages.map(p=>({...p,_cat:c.name})));
-  render();
+  advPk.forEach(p=>{if(!pk.some(x=>x.id==p.id))pk.push(p)});
+  render();advent();
 }
 
 async function load(){
@@ -328,10 +335,11 @@ function view(id){
 const closeModal=()=>{$("#modal").classList.remove("on");if(!$("#drawer").classList.contains("on"))$("#shade").classList.remove("on")};
 
 function advent(){
-  const now=new Date(),m=now.getMonth()+1,d=now.getDate();
-  const opened=day=>m===CONFIG.ADVENT_MONTH&&day<=d;
-  $("#adv").innerHTML=ADVENT.map((a,i)=>{const day=i+1,o=opened(day),today=o&&day===d;
-    return `<button class="door${o?" open":""}${today?" today":""}" data-d="${day}" ${o?"":"disabled"} aria-label="Day ${day}${o?": "+esc(a.t):" locked"}">${o?`<span class="tag${a.free?"":" p"}">${a.free?"FREE":"PAID"}</span>`:""}${day}${o?`<small>${esc(a.t)}</small>`:""}</button>`}).join("");
+  const d=today();
+  $("#adv").innerHTML=Array.from({length:24},(_,i)=>{const day=i+1,o=day<=d,p=o&&advPk.find(x=>x._day===day),now=o&&day===d;
+    const free=p&&!Number(p.total_price);
+    const bg=p&&p.image?` style="background-image:url('${esc(p.image)}')"`:"";
+    return `<button class="door${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
 }
 
 document.addEventListener("click",e=>{
@@ -341,7 +349,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.v)view(t.dataset.v);
   else if(t.dataset.r)remove(t.dataset.r);
   else if("close" in t.dataset)closeModal();
-  else if(t.dataset.d){const a=ADVENT[t.dataset.d-1];if(a.packageId)view(a.packageId);else{location.hash="shop";toast(`Day ${t.dataset.d}: ${a.t}`)}}
+  else if(t.dataset.d){const p=advPk.find(x=>x._day==t.dataset.d);if(p)view(p.id)}
 });
 $("#search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 $("#openCart").onclick=()=>openCart(true);
