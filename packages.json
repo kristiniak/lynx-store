@@ -1,4 +1,24 @@
 {
+  "7855836": {
+    "_nazov": "Day 13 - Test",
+    "blocks": [
+      {
+        "type": "quote",
+        "text": "hyhahahha"
+      },
+      {
+        "type": "imagetext",
+        "side": "left",
+        "title": "Lolo",
+        "text": "testing test",
+        "src": "assets/packages/day-13-test-1796422341087-vpvd.jpg"
+      }
+    ],
+    "title": "",
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "Outdoor Set": {
     "image": "",
