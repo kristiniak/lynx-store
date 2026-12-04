@@ -75,6 +75,8 @@ a{color:var(--cyan)}
 .shophead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font:600 16px Rajdhani,sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+.subs{display:flex;gap:8px;flex-wrap:wrap;width:100%;padding-top:4px}
+.chip.sm{min-height:36px;font-size:15px}
 .chip[aria-pressed=true]{border-color:var(--cyan);color:var(--ink);box-shadow:var(--glowC)}
 .search{font:16px Rajdhani,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:min(100%,240px)}
 .search:focus{outline:2px solid var(--cyan)}
@@ -249,15 +251,17 @@ const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
 const today=()=>{if(location.hash==="#advent-test")return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
 let advPk=[];
-let cats=[],pk=[],cat="All",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
+let cats=[],pk=[],cat="All",sub="",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
 function render(){
-  $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(n)}</button>`).join("");
-  const list=pk.filter(p=>(cat==="All"||p._cat===cat||(cat===ADV&&p._day))&&(!q||dn(p).toLowerCase().includes(q)));
+  const subs=cat==="All"||cat===ADV?[]:[...new Set(pk.filter(p=>p._cat===cat&&p._sub).map(p=>p._sub))];
+  $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(n)}</button>`).join("")
+    +(subs.length?`<span class="subs">${["",...subs].map(n=>`<button class="chip sm" aria-pressed="${n===sub}" data-s="${esc(n)}">${n?esc(n):"All "+esc(cat)}</button>`).join("")}</span>`:"");
+  const list=pk.filter(p=>(cat==="All"||(p._cat===cat&&(!sub||p._sub===sub))||(cat===ADV&&p._day))&&(!q||dn(p).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(p=>{
     const disc=Number(p.base_price)>Number(p.total_price);
     return `<article class="card"><button class="thumb" data-v="${p.id}" aria-label="Details ${esc(dn(p))}">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</button>
-    <div class="b"><span class="cat">${esc(p._cat)}</span><h3>${esc(dn(p))}</h3>
+    <div class="b"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h3>${esc(dn(p))}</h3>
     <div class="row"><span class="price">${disc?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span><button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button></div></div></article>`}).join("")
     :`<div class="empty">No items match.</div>`;
 }
@@ -265,7 +269,7 @@ let lastData=[];
 function setData(data){
   lastData=data;
   const d=today(),seen=new Set();
-  const all=data.flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?ADV:c.name,_day:advDay(p)}))).filter(p=>!seen.has(p.id)&&seen.add(p.id));
+  const all=data.flatMap(c=>{const par=c.parent&&c.parent.name;return (c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?ADV:(par||c.name),_sub:par?c.name:"",_day:advDay(p)}))}).filter(p=>!seen.has(p.id)&&seen.add(p.id));
   advPk=all.filter(p=>p._day);
   pk=all.filter(p=>!p._day||p._day<=d);
   const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==ADV);
@@ -337,7 +341,7 @@ const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#shade").classList
 function view(id){
   const p=pk.find(x=>x.id==id);if(!p)return;
   $("#mbox").innerHTML=`<div class="thumb">${p.image?`<img src="${esc(p.image)}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</div>
-  <div class="mb"><span class="cat">${esc(p._cat)}</span><h3 style="font-size:22px">${esc(dn(p))}</h3><div class="desc">${clean(p.description)}</div>
+  <div class="mb"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h3 style="font-size:22px">${esc(dn(p))}</h3><div class="desc">${clean(p.description)}</div>
   <div class="row"><span class="price">${money(p.total_price,p.currency)}</span><span style="display:flex;gap:8px"><button class="btn c" data-close>Close</button><button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button></span></div></div>`;
   $("#modal").classList.add("on");$("#shade").classList.add("on");
 }
@@ -354,7 +358,8 @@ function advent(){
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
-  if(t.dataset.c){cat=t.dataset.c;render()}
+  if(t.dataset.c){cat=t.dataset.c;sub="";render()}
+  else if(t.dataset.s!==undefined){sub=t.dataset.s;render()}
   else if(t.dataset.a){closeModal();add(t.dataset.a)}
   else if(t.dataset.v)view(t.dataset.v);
   else if(t.dataset.r)remove(t.dataset.r);
