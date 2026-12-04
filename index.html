@@ -106,7 +106,9 @@ a{color:var(--cyan)}
 
 <style>
 #advent{background:radial-gradient(ellipse at top,#1a0626 0%,var(--bg) 70%)}
-.adv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:24px}
+.adv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:24px}
+.door.nick{grid-column:span 2;aspect-ratio:auto;border-color:var(--pink)}
+.door.nick:disabled{opacity:.8}
 @media(max-width:800px){.adv{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:460px){.adv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .door{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--mute);font:800 clamp(20px,3vw,30px) Orbitron,sans-serif;cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;padding:6px;text-align:center;position:relative}
@@ -124,7 +126,7 @@ a{color:var(--cyan)}
 </style>
 <section class="band" id="advent"><div class="wrap">
   <h2>Winter Advent</h2>
-  <p class="lead">Every day from 1 to 24 December a new winter item unlocks. Some days are free, some are paid. Come back daily so you don't miss one.</p>
+  <p class="lead">A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one.</p>
   <div class="adv" id="adv"></div>
 </div></section>
 
@@ -209,7 +211,8 @@ const CONFIG = {
 };
 /* ADVENT CALENDAR — nothing to edit here.
    In Tebex create a category whose name contains "Advent".
-   Name each package in it "Day 5 - Snowy Cupcake" (the number = the day).
+   Name each package in it "Day 13 - Snowy Cupcake" (the number = the date).
+   Calendar days: 6 (St. Nicholas) and 13 to 24 December.
    Photo, price (0 = free) and file all come from the Tebex package.
    A package stays hidden until its day arrives. */
 /* ================================================================ */
@@ -336,10 +339,11 @@ const closeModal=()=>{$("#modal").classList.remove("on");if(!$("#drawer").classL
 
 function advent(){
   const d=today();
-  $("#adv").innerHTML=Array.from({length:24},(_,i)=>{const day=i+1,o=day<=d,p=o&&advPk.find(x=>x._day===day),now=o&&day===d;
+  const DAYS=[6,13,14,15,16,17,18,19,20,21,22,23,24];
+  $("#adv").innerHTML=DAYS.map(day=>{const nick=day===6,o=day<=d,p=o&&advPk.find(x=>x._day===day),now=o&&day===d;
     const free=p&&!Number(p.total_price);
     const bg=p&&p.image?` style="background-image:url('${esc(p.image)}')"`:"";
-    return `<button class="door${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
+    return `<button class="door${nick?" nick":""}${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${nick?'<small style="color:var(--pink)">St. Nicholas</small>':""}${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
 }
 
 document.addEventListener("click",e=>{
