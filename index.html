@@ -64,10 +64,26 @@ a{color:var(--cyan)}
 .tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .tags span{border:1px solid var(--line);border-radius:20px;padding:2px 14px;color:var(--cyan);font-weight:600}
 </style>
+<style>
+.pp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:20px}
+@media(max-width:800px){.pp{grid-template-columns:1fr}}
+.pp .thumb{border-radius:18px;border:2px solid var(--line);cursor:default;aspect-ratio:16/10}
+.pp h1{font-size:clamp(28px,4vw,44px);color:var(--ink);margin:6px 0 14px}
+.pp .price{font-size:28px;display:block;margin:6px 0 18px}
+.pp .desc{font-size:17px;line-height:1.6;margin-top:20px}
+.back{color:var(--mute);text-decoration:none;font-weight:600}
+.back:hover{color:var(--cyan)}
+[hidden]{display:none!important}
+</style>
+<section class="band" id="productPage" hidden><div class="wrap">
+  <a class="back" href="#shop">← Back to shop</a>
+  <div id="ppBody"></div>
+</div></section>
+<div id="home">
 <section class="hero band" id="top"><div class="in">
   <img src="assets/logo.png" alt="LYNX STORE">
-  <p>Custom peds, props, animations and clothing for your FiveM server. Made by hand, ready to drop in.</p>
-  <div class="tags"><span>Peds</span><span>Props</span><span>Animations</span><span>Clothing</span></div>
+  <p data-k="hero.text">Custom peds, props, animations and clothing for your FiveM server. Made by hand, ready to drop in.</p>
+  <div class="tags" id="tags"><span>Peds</span><span>Props</span><span>Animations</span><span>Clothing</span></div>
   <div class="cta"><a class="btn" href="#shop">Browse the shop</a><a class="btn c" href="#advent">Open today's door</a></div>
 </div></section>
 
@@ -127,8 +143,8 @@ a{color:var(--cyan)}
 .lead{color:var(--mute);max-width:640px;margin:12px 0 0}
 </style>
 <section class="band" id="advent"><div class="wrap">
-  <h2>Winter Advent</h2>
-  <p class="lead">A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one.</p>
+  <h2 data-k="advent.title" style="color:var(--cyan);text-shadow:var(--glowC)">Winter Advent</h2>
+  <p class="lead" data-k="advent.text">A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one.</p>
   <div class="adv" id="adv"></div>
 </div></section>
 
@@ -141,13 +157,14 @@ a{color:var(--cyan)}
 </style>
 <section class="band" id="faq"><div class="wrap">
   <h2>FAQ</h2>
-  <div class="faq">
+  <div class="faq" id="faqList">
     <details><summary>How do I get my items after buying?</summary><p>You log in with your Cfx.re account at checkout. The files are then waiting in your Cfx.re Portal (Granted Assets), ready to download.</p></details>
     <details><summary>Do the items work on any framework?</summary><p>Peds, props and clothing are standalone streamed assets, so they work on QBCore, ESX, Qbox or vanilla servers.</p></details>
     <details><summary>Are the props optimised?</summary><p>Yes. Props are kept low-poly with proper LODs so they don't hurt your server's performance.</p></details>
     <details><summary>I have an issue with an item. Who do I contact?</summary><p>Join our Discord and open a ticket. We usually answer within a day.</p></details>
   </div>
 </div></section>
+</div>
 
 <style>
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
@@ -246,18 +263,19 @@ const DEMO=[
 
 const isAdv=n=>/advent/i.test(n||"");
 const advDay=p=>{const m=String(p.name).match(/^\s*day\s*(\d{1,2})\b/i);return m?Number(m[1]):0};
-const ADV="Advent Calendar";
+const ADV="Advent Calendar",SEASON="Seasonal Specials";
 const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
-const today=()=>{if(location.hash==="#advent-test")return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
+const today=()=>{if(location.hash==="#advent-test")try{sessionStorage.setItem("advTest","1")}catch(e){}
+  let t=false;try{t=sessionStorage.getItem("advTest")==="1"}catch(e){}if(t)return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
 let advPk=[];
 let cats=[],pk=[],cat="All",sub="",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
 function render(){
-  const subs=cat==="All"||cat===ADV?[]:[...new Set(pk.filter(p=>p._cat===cat&&p._sub).map(p=>p._sub))];
+  const subs=cat==="All"?[]:[...new Set(pk.filter(p=>p._cat===cat&&p._sub).map(p=>p._sub).concat(cat===SEASON&&pk.some(p=>p._day)?[ADV]:[]))];
   $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(n)}</button>`).join("")
     +(subs.length?`<span class="subs">${["",...subs].map(n=>`<button class="chip sm" aria-pressed="${n===sub}" data-s="${esc(n)}">${n?esc(n):"All "+esc(cat)}</button>`).join("")}</span>`:"");
-  const list=pk.filter(p=>(cat==="All"||(p._cat===cat&&(!sub||p._sub===sub))||(cat===ADV&&p._day))&&(!q||dn(p).toLowerCase().includes(q)));
+  const list=pk.filter(p=>(cat==="All"||(cat===SEASON&&sub===ADV?p._day:(cat===SEASON&&!sub&&p._day)||(p._cat===cat&&(!sub||p._sub===sub))))&&(!q||dn(p).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(p=>{
     const disc=Number(p.base_price)>Number(p.total_price);
     return `<article class="card"><button class="thumb" data-v="${p.id}" aria-label="Details ${esc(dn(p))}">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</button>
@@ -269,11 +287,11 @@ let lastData=[];
 function setData(data){
   lastData=data;
   const d=today(),seen=new Set();
-  const all=data.flatMap(c=>{const par=c.parent&&c.parent.name;return (c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?ADV:(par||c.name),_sub:par?c.name:"",_day:advDay(p)}))}).filter(p=>!seen.has(p.id)&&seen.add(p.id));
+  const all=data.flatMap(c=>{const par=c.parent&&c.parent.name;return (c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?SEASON:(par||c.name),_sub:isAdv(c.name)?ADV:(par?c.name:""),_day:advDay(p)}))}).filter(p=>!seen.has(p.id)&&seen.add(p.id));
   advPk=all.filter(p=>p._day);
   pk=all.filter(p=>!p._day||p._day<=d);
-  const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==ADV);
-  if(pk.some(p=>p._day))names.push(ADV);
+  const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==SEASON);
+  if(pk.some(p=>p._day||p._cat===SEASON))names.push(SEASON);
   cats=names.map(n=>({name:n}));
   render();advent();
 }
@@ -338,7 +356,25 @@ async function checkout(){
 
 /* ---------- UI ---------- */
 const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#shade").classList.toggle("on",on||$("#modal").classList.contains("on"))};
-function view(id){
+function view(id){location.hash="package-"+id}
+function showProduct(id){
+  const p=pk.find(x=>x.id==id);
+  if(!p){$("#ppBody").innerHTML=`<p class="empty">${pk.length?"This item isn't available.":"Loading…"}</p>`;return}
+  document.title=dn(p)+" · LYNX STORE";
+  $("#ppBody").innerHTML=`<div class="pp"><div class="thumb">${p.image?`<img src="${esc(p.image)}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</div>
+  <div><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h1>${esc(dn(p))}</h1>
+  <span class="price">${Number(p.base_price)>Number(p.total_price)?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span>
+  <button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button>
+  <div class="desc">${clean(p.description)}</div></div></div>`;
+}
+function route(){
+  const h=location.hash.slice(1),m=h.match(/^package-(\d+)$/);
+  $("#productPage").hidden=!m;$("#home").hidden=!!m;
+  if(m){showProduct(m[1]);window.scrollTo(0,0);return}
+  document.title="LYNX STORE";
+  const el=h&&document.getElementById(h);if(el)el.scrollIntoView();
+}
+function oldView(id){
   const p=pk.find(x=>x.id==id);if(!p)return;
   $("#mbox").innerHTML=`<div class="thumb">${p.image?`<img src="${esc(p.image)}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</div>
   <div class="mb"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h3 style="font-size:22px">${esc(dn(p))}</h3><div class="desc">${clean(p.description)}</div>
@@ -366,7 +402,7 @@ document.addEventListener("click",e=>{
   else if("close" in t.dataset)closeModal();
   else if(t.dataset.d){const p=advPk.find(x=>x._day==t.dataset.d);if(p)view(p.id)}
 });
-window.addEventListener("hashchange",()=>setData(lastData));
+window.addEventListener("hashchange",()=>{if(location.hash==="#advent-test")setData(lastData);route()});
 $("#search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 $("#openCart").onclick=()=>openCart(true);
 $("#closeCart").onclick=()=>openCart(false);
@@ -378,8 +414,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){openCart(false);clo
 $("#discordLink").href=CONFIG.DISCORD_URL;
 $("#yr").textContent=new Date().getFullYear();
 
-advent();
+async function loadContent(){
+  try{const r=await fetch("content.json",{cache:"no-store"});if(!r.ok)return;const c=await r.json();
+    const get=k=>k.split(".").reduce((o,x)=>o&&o[x],c);
+    document.querySelectorAll("[data-k]").forEach(el=>{const v=get(el.dataset.k);if(typeof v==="string")el.textContent=v});
+    if(Array.isArray(c.hero&&c.hero.tags))$("#tags").innerHTML=c.hero.tags.map(t=>`<span>${esc(t)}</span>`).join("");
+    if(Array.isArray(c.faq))$("#faqList").innerHTML=c.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+    if(c.discord)$("#discordLink").href=c.discord;
+  }catch(e){}
+}
+loadContent();
+advent();route();
 load().then(async()=>{
+  route();
   if(location.hash==="#thanks"){store.set("lynx_basket",null);toast("Thank you for your purchase! Check your Cfx.re Portal.")}
   if(LIVE&&store.get("lynx_basket")){
     try{await ensureBasket();const pend=store.get("lynx_pending");if(pend&&basket.username){store.set("lynx_pending",null);await add(pend);openCart(true)}}catch(e){}
