@@ -1,0 +1,58 @@
+{
+  "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
+  "Outdoor Set": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Pets Set": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Kitchen": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Christmas Set": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Game Room": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Bundle v1": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Cinema Props": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Female Pose - Lying": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "Poses with Cinema Props": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "[ESCROWED] K9/CIV Rottweiler Puppy (Chop puppy)": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  },
+  "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
+    "image": "",
+    "gallery": [],
+    "description": ""
+  }
+}
