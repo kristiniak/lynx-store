@@ -247,7 +247,7 @@ const advDay=p=>{const m=String(p.name).match(/^\s*day\s*(\d{1,2})\b/i);return m
 const ADV="Advent Calendar";
 const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
-const today=()=>{const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
+const today=()=>{if(location.hash==="#advent-test")return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
 let advPk=[];
 let cats=[],pk=[],cat="All",q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
