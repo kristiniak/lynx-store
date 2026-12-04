@@ -261,7 +261,9 @@ function render(){
     <div class="row"><span class="price">${disc?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span><button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button></div></div></article>`}).join("")
     :`<div class="empty">No items match.</div>`;
 }
+let lastData=[];
 function setData(data){
+  lastData=data;
   const d=today(),seen=new Set();
   const all=data.flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?ADV:c.name,_day:advDay(p)}))).filter(p=>!seen.has(p.id)&&seen.add(p.id));
   advPk=all.filter(p=>p._day);
@@ -359,6 +361,7 @@ document.addEventListener("click",e=>{
   else if("close" in t.dataset)closeModal();
   else if(t.dataset.d){const p=advPk.find(x=>x._day==t.dataset.d);if(p)view(p.id)}
 });
+window.addEventListener("hashchange",()=>setData(lastData));
 $("#search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 $("#openCart").onclick=()=>openCart(true);
 $("#closeCart").onclick=()=>openCart(false);
