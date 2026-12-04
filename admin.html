@@ -100,10 +100,19 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="products" aria-selected="true">Produkty</button>
       <button role="tab" data-tab="texts" aria-selected="false">Texty webu</button>
+      <button role="tab" data-tab="seasonal" aria-selected="false">Seasonal Specials</button>
     </nav>
 
     <section id="products">
       <p class="help">Klikni na produkt a uprav mu fotky a popis. Cenu a súbory nastavuješ stále v Tebexe.</p>
+      <details class="panel" style="padding:14px 18px"><summary style="cursor:pointer;font-weight:700;color:var(--cyan)">+ Pripraviť produkt, ktorý ešte nie je vydaný</summary>
+        <p class="help">Produkty s neskorším dátumom zverejnenia Tebex zatiaľ neposiela, preto ich tu nevidíš. Zadaj ich číslo (ID) a pripravíš ich vopred. ID nájdeš v Tebexe: otvor balíček na úpravu a pozri číslo v adrese stránky, napr. creator.tebex.io/packages/<b>7855836</b>.</p>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px">
+          <div><label for="n-id">ID balíčka</label><input type="text" id="n-id" inputmode="numeric" placeholder="7855836"></div>
+          <div><label for="n-name">Názov (ako v Tebexe)</label><input type="text" id="n-name" placeholder="Day 13 - Snowy Cupcake"></div>
+        </div>
+        <div class="actions"><button class="btn c" id="addPend">Pripraviť</button></div>
+      </details>
       <div class="plist" id="plist"><p class="help">Načítavam produkty z Tebexu…</p></div>
     </section>
 
@@ -123,6 +132,20 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <p class="help">Stránku produktu skladáš priamo na webe – vidíš ju presne tak, ako ju uvidia zákazníci. Bloky (text, obrázky, video…) ťaháš myšou.</p>
         <a class="btn c" id="visual" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">🎨 Upraviť stránku produktu</a>
         <div class="actions"><button class="btn" id="saveP">Uložiť</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button></div>
+      </div>
+    </section>
+
+    <section id="seasonal" hidden>
+      <div class="panel">
+        <h2>Sezónna kategória</h2>
+        <p class="help">Táto kategória existuje iba na webe, nie v Tebexe. Produkt môže byť v ľubovoľnej skupine a zároveň ostane aj vo svojej bežnej kategórii.</p>
+        <label for="s-name">Názov hlavnej kategórie</label><input type="text" id="s-name">
+        <label for="s-adv">Názov podkategórie s adventným kalendárom</label><input type="text" id="s-adv">
+        <p class="help">Do adventnej podkategórie sa produkty pridávajú samé podľa názvu „Day 13 - …“.</p>
+        <h2 style="margin-top:24px">Ďalšie podkategórie</h2>
+        <div id="groups"></div>
+        <div class="actions"><button class="btn ghost" id="addGroup">+ Pridať podkategóriu</button></div>
+        <div class="actions"><button class="btn" id="saveS">Uložiť</button></div>
       </div>
     </section>
 
@@ -188,12 +211,16 @@ async function loadPkgs(){
   pkgs=(j.data||[]).flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:(c.parent&&c.parent.name?c.parent.name+" · ":"")+c.name}))).filter(p=>!seen.has(p.id)&&seen.add(p.id));
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
+let pend=[];
+const allP=()=>[...pkgs,...pend];
+function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
 function renderList(){
-  $("#plist").innerHTML=pkgs.length?pkgs.map(p=>{const o=ovrOf(p)||{},img=o.image||p.image;
+  calcPend();const L=allP();
+  $("#plist").innerHTML=L.length?L.map(p=>{const o=ovrOf(p)||{},img=o.image||p.image;
     return `<button class="pcard" data-id="${p.id}"><div class="im">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:""}</div><div class="t"><small>${esc(p._cat)}</small><div>${esc(o.title||p.name)}</div>${(o.image||o.description||(o.gallery||[]).length||o.title||(o.blocks||[]).length)?'<span class="ed">✎ upravené</span>':""}</div></button>`}).join(""):`<p class="help">Žiadne produkty.</p>`;
 }
 function openEd(id){
-  cur=pkgs.find(p=>p.id==id);const o=ovrOf(cur)||{};
+  cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
   $("#ed-name").textContent=cur.name;
   $("#e-title").value=o.title||"";$("#e-desc").value=o.description||"";
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
@@ -253,6 +280,38 @@ $("#resetP").onclick=async()=>{
 $("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
 $("#back").onclick=()=>{$("#editor").hidden=true;$("#products").hidden=false;msg("")};
 
+$("#addPend").onclick=async()=>{
+  const id=$("#n-id").value.replace(/\D/g,""),name=$("#n-name").value.trim();
+  if(!id||!name)return msg("Vyplň ID aj názov.","err");
+  if(allP().some(p=>String(p.id)===id))return msg("Tento produkt už v zozname je.","err");
+  $("#addPend").disabled=true;
+  try{await writeOvr(d=>{d[id]={_nazov:name,...(d[id]||{})}},"Pripravený produkt: "+name);renderList();openEd(id);msg("Produkt pripravený ✔ Teraz mu nastav fotky alebo stránku.","ok")}catch(e){msg(e.message,"err")}
+  $("#addPend").disabled=false;
+};
+
+// ---------- seasonal ----------
+let seas={name:"Seasonal Specials",adventName:"Advent Calendar",groups:[]};
+function renderSeas(){
+  $("#s-name").value=seas.name||"";$("#s-adv").value=seas.adventName||"";
+  $("#groups").innerHTML=seas.groups.length?seas.groups.map((g,i)=>`<div class="faq-item"><label>Názov podkategórie</label><input type="text" data-gn="${i}" value="${esc(g.name)}" placeholder="napr. Halloween">
+    <label>Produkty v nej</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px">${allP().map(p=>`<label style="font-weight:600;margin:4px 0"><input type="checkbox" data-gi="${i}" value="${p.id}"${(g.packages||[]).map(String).includes(String(p.id))?" checked":""}> ${esc(p.name)}</label>`).join("")||'<span class="help">Načítavam…</span>'}</div>
+    <div class="actions"><button class="btn ghost" data-gdel="${i}">Zmazať podkategóriu</button></div></div>`).join(""):'<p class="help">Zatiaľ žiadne. Pridaj napríklad „Halloween“ alebo „Winter Sale“.</p>';
+}
+$("#groups").addEventListener("input",e=>{const t=e.target;if(t.dataset.gn!==undefined)seas.groups[t.dataset.gn].name=t.value});
+$("#groups").addEventListener("change",e=>{const t=e.target;if(t.dataset.gi===undefined)return;const g=seas.groups[t.dataset.gi];const set=new Set((g.packages||[]).map(String));t.checked?set.add(t.value):set.delete(t.value);g.packages=[...set].map(Number)});
+$("#groups").addEventListener("click",e=>{const b=e.target.closest("[data-gdel]");if(b){seas.groups.splice(+b.dataset.gdel,1);renderSeas()}});
+$("#addGroup").onclick=()=>{seas.groups.push({name:"",packages:[]});renderSeas()};
+$("#saveS").onclick=async()=>{
+  const btn=$("#saveS");btn.disabled=true;
+  try{
+    const f=await getJson("content.json");const c=f.data||{};
+    c.seasonal={name:$("#s-name").value.trim()||"Seasonal Specials",adventName:$("#s-adv").value.trim()||"Advent Calendar",groups:seas.groups.filter(g=>g.name.trim()).map(g=>({name:g.name.trim(),packages:g.packages||[]}))};
+    await putFile("content.json",b64enc(JSON.stringify(c,null,2)+"\n"),f.sha,"Seasonal Specials");
+    content=c;seas=JSON.parse(JSON.stringify(c.seasonal));renderSeas();msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");
+  }catch(e){msg(e.message,"err")}
+  btn.disabled=false;
+};
+
 // ---------- texty ----------
 function renderTexts(){
   const c=content;$("#t-hero").value=c.hero?.text||"";$("#t-tags").value=(c.hero?.tags||[]).join(", ");
@@ -282,14 +341,15 @@ $("#saveT").onclick=async()=>{
 // ---------- taby + štart ----------
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
   document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
-  $("#products").hidden=b.dataset.tab!=="products";$("#editor").hidden=true;$("#texts").hidden=b.dataset.tab!=="texts";msg("")});
+  $("#products").hidden=b.dataset.tab!=="products";$("#editor").hidden=true;$("#texts").hidden=b.dataset.tab!=="texts";$("#seasonal").hidden=b.dataset.tab!=="seasonal";msg("")});
 
 async function start(){
   $("#setup").hidden=true;$("#app").hidden=false;$("#logout").hidden=false;
   try{
     const [o,c]=await Promise.all([getJson("packages.json"),getJson("content.json")]);
     ovr=o.data||{};content=c.data||{};renderTexts();
-    await loadPkgs();renderList();
+    if(content.seasonal)seas={groups:[],...JSON.parse(JSON.stringify(content.seasonal))};renderSeas();
+    await loadPkgs();renderList();renderSeas();
   }catch(e){msg(e.message,"err")}
 }
 (async()=>{

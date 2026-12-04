@@ -58,8 +58,16 @@ a{color:var(--cyan)}
 .hero::before{content:"";position:absolute;inset:-10%;background:url(assets/lynx-mask.png) center/min(90vw,900px) no-repeat;opacity:.09;filter:blur(2px);mix-blend-mode:screen}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--bg))}
 .hero .in{position:relative;z-index:1;display:grid;justify-items:center;gap:18px}
-.hero img{width:min(78vw,440px);mix-blend-mode:screen;animation:flick 6s infinite}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
+.neon{position:relative;width:min(78vw,440px);aspect-ratio:1}
+.neon i{position:absolute;inset:0;background:url(assets/logo.png) center/contain no-repeat;opacity:.06;filter:brightness(.4)}
+.neon .p1{clip-path:inset(0 0 39% 0)}.neon .p2{clip-path:inset(61% 0 24% 0)}.neon .p3{clip-path:inset(76% 0 0 0)}
+.neon i.on{animation:nOn .9s forwards}
+.neon i.lit{opacity:1;filter:brightness(1) drop-shadow(0 0 12px #ff2bd655);animation:nHum 3s infinite}
+.neon i.off{animation:nOff .9s forwards}
+@keyframes nOn{0%{opacity:.06;filter:brightness(.4)}10%{opacity:1;filter:brightness(1.4)}14%{opacity:.1}30%{opacity:.9}34%{opacity:.15}55%{opacity:1}60%{opacity:.4}100%{opacity:1;filter:brightness(1) drop-shadow(0 0 12px #ff2bd655)}}
+@keyframes nOff{0%{opacity:1;filter:brightness(1)}12%{opacity:.2}20%{opacity:.95}35%{opacity:.1}45%{opacity:.8}60%{opacity:.15}72%{opacity:.6}100%{opacity:.06;filter:brightness(.4)}}
+@keyframes nHum{0%,100%{filter:brightness(1) drop-shadow(0 0 10px #ff2bd655)}50%{filter:brightness(1.12) drop-shadow(0 0 22px #22d3ff66)}}
+@media (prefers-reduced-motion:reduce){.neon i{opacity:1;filter:none}}
 .hero p{max-width:560px;color:var(--mute);font-size:19px;margin:0}
 .hero .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -86,10 +94,10 @@ a{color:var(--cyan)}
 </div></section>
 <div id="home">
 <section class="hero band" id="top"><div class="in">
-  <img src="assets/logo.png" alt="LYNX STORE">
+  <div class="neon" role="img" aria-label="LYNX STORE"><i class="p1"></i><i class="p2"></i><i class="p3"></i></div>
   <p data-k="hero.text">Custom peds, props, animations and clothing for your FiveM server. Made by hand, ready to drop in.</p>
   <div class="tags" id="tags"><span>Peds</span><span>Props</span><span>Animations</span><span>Clothing</span></div>
-  <div class="cta"><a class="btn" href="#shop">Browse the shop</a><a class="btn c" href="#advent">Open today's door</a></div>
+  <div class="cta"><a class="btn" href="#shop">Browse the shop</a><a class="btn c" href="#advent" id="advCta">Advent calendar</a></div>
 </div></section>
 
 <style>
@@ -272,22 +280,21 @@ const DEMO=[
 
 const isAdv=n=>/advent/i.test(n||"");
 const advDay=p=>{const m=String(p.name).match(/^\s*day\s*(\d{1,2})\b/i);return m?Number(m[1]):0};
-const ADV="Advent Calendar",SEASON="Seasonal Specials";
+let ADV="Advent Calendar",SEASON="Seasonal Specials",GROUPS=[];
 const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
 const EDIT=new URLSearchParams(location.search).has("edit");
-const today=()=>{if(EDIT)return 24;if(location.hash==="#advent-test")try{sessionStorage.setItem("advTest","1")}catch(e){}
-  let t=false;try{t=sessionStorage.getItem("advTest")==="1"}catch(e){}if(t)return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
+try{sessionStorage.removeItem("advTest")}catch(e){}
+const today=()=>{if(EDIT)return 24;const n=new Date();return n.getMonth()+1===CONFIG.ADVENT_MONTH?n.getDate():0};
 let advPk=[];
 let cats=[],pk=[],cat="All",sub="",openDD=null,q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
-const hasSub=n=>pk.some(p=>p._cat===n&&p._sub)||(n===SEASON&&pk.some(p=>p._day));
+const subsOf=n=>n===SEASON?[ADV,...GROUPS.map(g=>g.name)].filter((x,i,a)=>a.indexOf(x)===i&&pk.some(p=>p._seas.includes(x))):[...new Set(pk.filter(p=>p._cat===n&&p._sub).map(p=>p._sub))];
 function render(){
-  const subsOf=n=>[...new Set(pk.filter(p=>p._cat===n&&p._sub).map(p=>p._sub).concat(n===SEASON&&pk.some(p=>p._day)?[ADV]:[]))];
   $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>{const sl=n==="All"?[]:subsOf(n);
     const btn=`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}"${sl.length?` aria-expanded="${openDD===n}"`:""}>${esc(n)}${n===cat&&sub?" › "+esc(sub):""}${sl.length?(openDD===n?" ▴":" ▾"):""}</button>`;
     return sl.length?`<span class="dd">${btn}${openDD===n?`<div class="ddm">${sl.map(x=>`<button aria-pressed="${n===cat&&x===sub}" data-s="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}</span>`:btn}).join("");
-  const list=pk.filter(p=>(cat==="All"||(cat===SEASON&&sub===ADV?p._day:(cat===SEASON&&!sub&&p._day)||(p._cat===cat&&(!sub||p._sub===sub))))&&(!q||dn(p).toLowerCase().includes(q)));
+  const list=pk.filter(p=>(cat==="All"||(cat===SEASON?(sub?p._seas.includes(sub):p._seas.length):(p._cat===cat&&(!sub||p._sub===sub))))&&(!q||dn(p).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(p=>{
     const disc=Number(p.base_price)>Number(p.total_price);
     return `<article class="card"><button class="thumb" data-v="${p.id}" aria-label="Details ${esc(dn(p))}">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</button>
@@ -300,10 +307,11 @@ function setData(data){
   lastData=data;
   const d=today(),seen=new Set();
   const all=data.flatMap(c=>{const par=c.parent&&c.parent.name;return (c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?SEASON:(par||c.name),_sub:isAdv(c.name)?ADV:(par?c.name:""),_day:advDay(p)}))}).filter(p=>!seen.has(p.id)&&seen.add(p.id));
+  all.forEach(p=>{p._seas=GROUPS.filter(g=>(g.packages||[]).map(String).includes(String(p.id))).map(g=>g.name);if(p._day||p._sub===ADV)p._seas.unshift(ADV)});
   advPk=all.filter(p=>p._day);
   pk=all.filter(p=>!p._day||p._day<=d);
   const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==SEASON);
-  if(pk.some(p=>p._day||p._cat===SEASON))names.push(SEASON);
+  if(pk.some(p=>p._seas.length))names.push(SEASON);
   cats=names.map(n=>({name:n}));
   render();advent();
 }
@@ -313,8 +321,9 @@ const applyOvr=data=>{const toP=t=>String(t).split(/\n\s*\n/).map(x=>`<p>${esc(x
   data.forEach(c=>(c.packages||[]).forEach(p=>{const o=OVR[String(p.id)]||OVR[p.name];if(!o)return;
     if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);if(o.description)p.description=toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
 async function loadOvr(){try{const r=await fetch("packages.json",{cache:"no-store"});if(r.ok)OVR=await r.json()}catch(e){}}
+const contentReady=loadContent();
 async function load(){
-  await loadOvr();
+  await Promise.all([loadOvr(),contentReady]);
   if(!LIVE){setData(applyOvr(DEMO));$("#modeNote").textContent="Sample items shown — add your Tebex public token in the config to load your real packages.";return}
   try{const j=await api(`/accounts/${T}/categories?includePackages=1`);setData(applyOvr(j.data||[]))}
   catch(e){$("#grid").innerHTML=`<div class="empty">Couldn't load the shop (${esc(e.message)}). Try again later.</div>`}
@@ -376,7 +385,8 @@ async function checkout(){
 const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#shade").classList.toggle("on",on||$("#modal").classList.contains("on"))};
 function view(id){location.hash="package-"+id}
 function showProduct(id){
-  const p=pk.find(x=>x.id==id);
+  let p=pk.find(x=>x.id==id);
+  if(!p&&EDIT&&OVR[String(id)]){const o=OVR[String(id)];p={id:Number(id),name:o._nazov||"Unreleased item",_cat:"Not released yet",_sub:"",total_price:0,base_price:0,currency:"EUR",image:o.image||"",_gallery:(o.gallery||[]).filter(Boolean),description:o.description?String(o.description).split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join(""):"",_blocks:o.blocks||[]};if(o.title)p.name=o.title}
   if(!p){$("#ppBody").innerHTML=`<p class="empty">${pk.length?"This item isn't available.":"Loading…"}</p>`;return}
   document.title=dn(p)+" · LYNX STORE";
   const imgs=[p.image,...(p._gallery||[])].filter(Boolean);
@@ -412,7 +422,21 @@ function advent(){
     const free=p&&!Number(p.total_price);
     const bg=p&&p.image?` style="background-image:url('${esc(p.image)}')"`:"";
     return `<button class="door${nick?" nick":""}${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${nick?'<small style="color:var(--pink)">St. Nicholas</small>':""}${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
+  const tp=DAYS.includes(d)&&advPk.find(x=>x._day===d),c=$("#advCta");
+  if(c){c.textContent=tp?"Open today's door":"Advent calendar";c.href=tp?"#package-"+tp.id:"#advent"}
 }
+/* neon logo: lights up top→bottom, hums, switches off bottom→top, repeats */
+(function neon(){
+  const parts=[...document.querySelectorAll(".neon i")];if(!parts.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const set=(el,c)=>{el.classList.remove("on","lit","off");if(c){void el.offsetWidth;el.classList.add(c)}};
+  const at=(ms,f)=>setTimeout(f,ms);
+  function cycle(){
+    parts.forEach((el,i)=>{at(300+i*850,()=>{set(el,"on");at(900,()=>set(el,"lit"))})});
+    [...parts].reverse().forEach((el,i)=>at(9000+i*850,()=>set(el,"off")));
+    at(9000+parts.length*850+1800,()=>{parts.forEach(el=>set(el,""));cycle()});
+  }
+  cycle();
+})();
 
 document.addEventListener("click",e=>{if(openDD&&!e.target.closest(".dd")){openDD=null;render()}});
 document.addEventListener("click",e=>{
@@ -426,7 +450,7 @@ document.addEventListener("click",e=>{
   else if("close" in t.dataset)closeModal();
   else if(t.dataset.d){const p=advPk.find(x=>x._day==t.dataset.d);if(p)view(p.id)}
 });
-window.addEventListener("hashchange",()=>{if(location.hash==="#advent-test")setData(lastData);route()});
+window.addEventListener("hashchange",route);
 $("#search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 $("#openCart").onclick=()=>openCart(true);
 $("#closeCart").onclick=()=>openCart(false);
@@ -440,6 +464,7 @@ $("#yr").textContent=new Date().getFullYear();
 
 async function loadContent(){
   try{const r=await fetch("content.json",{cache:"no-store"});if(!r.ok)return;const c=await r.json();
+    if(c.seasonal){SEASON=c.seasonal.name||SEASON;ADV=c.seasonal.adventName||ADV;GROUPS=(c.seasonal.groups||[]).filter(g=>g&&g.name)}
     const get=k=>k.split(".").reduce((o,x)=>o&&o[x],c);
     document.querySelectorAll("[data-k]").forEach(el=>{const v=get(el.dataset.k);if(typeof v==="string")el.textContent=v});
     if(Array.isArray(c.hero&&c.hero.tags))$("#tags").innerHTML=c.hero.tags.map(t=>`<span>${esc(t)}</span>`).join("");
@@ -447,7 +472,6 @@ async function loadContent(){
     if(c.discord)$("#discordLink").href=c.discord;
   }catch(e){}
 }
-loadContent();
 window.LYNX={ovr:()=>OVR,rerender:()=>route()};
 if(EDIT){const sc=document.createElement("script");sc.src="editor.js?v="+Date.now();document.body.appendChild(sc)}
 advent();route();
