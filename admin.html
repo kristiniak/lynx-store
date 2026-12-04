@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LYNX STORE · Admin</title>
+<link rel="icon" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05020a;--panel:#0d0616;--line:#2a1238;--ink:#f6eefe;--mute:#b6a3c9;--pink:#ff2bd6;--cyan:#22d3ff;--glowP:0 0 6px #ff2bd6,0 0 18px #ff2bd699;--glowC:0 0 6px #22d3ff,0 0 18px #22d3ff99}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rajdhani,system-ui,sans-serif}
+h1,h2,h3{font-family:Orbitron,sans-serif;margin:0;line-height:1.1}
+h2{font-size:22px;color:var(--cyan);text-shadow:var(--glowC);margin-bottom:14px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:#05020add;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:18px;letter-spacing:.1em}.top h1 b{color:var(--pink);text-shadow:var(--glowP)}
+.top a{color:var(--mute);margin-inline-start:auto;text-decoration:none;font-weight:600}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button,.btn{font:700 16px Rajdhani,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--cyan);color:var(--ink);box-shadow:var(--glowC)}
+.btn{border-color:var(--pink);color:var(--ink);box-shadow:var(--glowP)}
+.btn.c{border-color:var(--cyan);box-shadow:var(--glowC)}
+.btn.ghost{box-shadow:none;border-color:var(--line);color:var(--mute)}
+.btn:disabled{opacity:.5;cursor:wait}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--cyan)}
+.help{color:var(--mute);font-size:15px}
+.help ol{padding-inline-start:20px}
+.msg{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.msg.ok{background:#22d3ff22;border:1px solid var(--cyan)}.msg.err{background:#ff2b5c22;border:1px solid #ff2b5c}.msg.info{background:#ffffff10;border:1px solid var(--line)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:start;padding:0;color:var(--ink);font:inherit}
+.pcard:hover,.pcard:focus-visible{border-color:var(--pink);outline:none}
+.pcard .im{aspect-ratio:16/10;background:#07030d;display:grid;place-items:center}
+.pcard .im img{width:100%;height:100%;object-fit:contain}
+.pcard .t{padding:10px 12px}.pcard small{color:var(--cyan);font-weight:600}
+.pcard .ed{color:var(--pink);font-size:14px;font-weight:700}
+.photos{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.ph{width:150px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#07030d}
+.ph.main{border-color:var(--pink)}
+.ph img{width:100%;height:100px;object-fit:contain;display:block}
+.ph .bar{display:flex;justify-content:space-between;gap:2px;padding:4px}
+.ph .bar button{background:none;border:0;color:var(--mute);cursor:pointer;font:700 14px Rajdhani,sans-serif;min-height:32px;padding:0 6px}
+.ph .bar button:hover{color:var(--cyan)}
+.ph .lbl{font-size:12px;text-align:center;color:var(--pink);font-weight:700}
+.drop{width:150px;min-height:136px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--mute);cursor:pointer;padding:8px}
+.drop:hover{border-color:var(--cyan);color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.faq-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.faq-item textarea{min-height:70px}
+.tebex{color:var(--mute);font-size:14px;border-inline-start:3px solid var(--line);padding-inline-start:10px;margin-top:6px;max-height:120px;overflow:auto}
+</style>
+</head>
+<body>
+<header class="top"><h1><b>LYNX</b> STORE · Admin</h1><a href="./" target="_blank" rel="noopener">Otvoriť web ↗</a><button class="btn ghost" id="logout" hidden>Odhlásiť</button></header>
+<div class="wrap">
+  <div id="msg"></div>
+
+  <section class="panel" id="setup" hidden>
+    <h2>Pripojenie</h2>
+    <p class="help">Admin ukladá zmeny priamo do GitHub repozitára webu. Token zadáš iba raz a prehliadač si ho zapamätá.</p>
+    <label for="f-token">GitHub token</label>
+    <input type="password" id="f-token" autocomplete="off" placeholder="github_pat_…">
+    <label style="font-weight:600"><input type="checkbox" id="f-remember" checked> Zapamätať v tomto prehliadači</label>
+    <div class="actions"><button class="btn" id="connect">Pripojiť</button></div>
+    <details class="help" style="margin-top:18px">
+      <summary>Ako získať token (stačí raz)</summary>
+      <ol>
+        <li>Na GitHube vpravo hore klikni na profil → <b>Settings</b>.</li>
+        <li>Úplne dole vľavo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Pomenuj ho (napr. „lynx admin“) a nastav platnosť.</li>
+        <li><b>Repository access</b>: <i>Only select repositories</i> → <b>lynx-store</b>.</li>
+        <li><b>Permissions → Contents</b>: <i>Read and write</i>.</li>
+        <li><b>Generate token</b>, skopíruj ho a vlož sem. Nikomu ho neposielaj.</li>
+      </ol>
+    </details>
+  </section>
+
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="products" aria-selected="true">Produkty</button>
+      <button role="tab" data-tab="texts" aria-selected="false">Texty webu</button>
+    </nav>
+
+    <section id="products">
+      <p class="help">Klikni na produkt a uprav mu fotky a popis. Cenu a súbory nastavuješ stále v Tebexe.</p>
+      <div class="plist" id="plist"><p class="help">Načítavam produkty z Tebexu…</p></div>
+    </section>
+
+    <section id="editor" hidden>
+      <div class="panel">
+        <button class="btn ghost" id="back">← Späť na produkty</button>
+        <h2 id="ed-name" style="margin-top:16px"></h2>
+        <label for="e-title">Názov na webe <span class="help">(prázdne = názov z Tebexu)</span></label>
+        <input type="text" id="e-title">
+        <label>Fotky <span class="help">(prvá je hlavná, šípkami meníš poradie)</span></label>
+        <div class="photos" id="photos"></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <label for="e-desc">Popis <span class="help">(prázdny riadok = nový odsek; prázdne = popis z Tebexu)</span></label>
+        <textarea id="e-desc"></textarea>
+        <details class="help"><summary>Popis z Tebexu</summary><div class="tebex" id="tebexDesc"></div></details>
+        <div class="actions"><button class="btn" id="saveP">Uložiť</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button></div>
+      </div>
+    </section>
+
+    <section id="texts" hidden>
+      <div class="panel">
+        <h2>Úvod</h2>
+        <label for="t-hero">Text pod logom</label><textarea id="t-hero" style="min-height:80px"></textarea>
+        <label for="t-tags">Štítky (oddeľ čiarkou)</label><input type="text" id="t-tags">
+        <h2 style="margin-top:24px">Kalendár</h2>
+        <label for="t-advt">Nadpis</label><input type="text" id="t-advt">
+        <label for="t-adv">Text</label><textarea id="t-adv" style="min-height:80px"></textarea>
+        <h2 style="margin-top:24px">Odkazy</h2>
+        <label for="t-discord">Discord pozvánka</label><input type="text" id="t-discord">
+        <h2 style="margin-top:24px">FAQ</h2>
+        <div id="faq"></div>
+        <div class="actions"><button class="btn ghost" id="addFaq">+ Pridať otázku</button></div>
+        <div class="actions"><button class="btn" id="saveT">Uložiť texty</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="lynx_admin";
+const OWNER="kristiniak",REPO="lynx-store",BRANCH="main";
+let token=null,pkgs=[],ovr={},cur=null,photos=[],content={};
+
+function msg(t,type="info"){$("#msg").innerHTML=t?`<div class="msg ${type}">${t}</div>`:"";if(t)window.scrollTo(0,0)}
+const loadTok=()=>{try{return localStorage.getItem(LS)||sessionStorage.getItem(LS)}catch(e){return null}};
+const saveTok=(t,rem)=>{try{localStorage.removeItem(LS);sessionStorage.removeItem(LS);(rem?localStorage:sessionStorage).setItem(LS,t)}catch(e){}};
+
+const gh=(path,opts={})=>fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path?"/"+path:""}`,{...opts,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json",...(opts.headers||{})}});
+const b64enc=str=>{const b=new TextEncoder().encode(str);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const errText=s=>s===401?"Token je neplatný alebo vypršal.":s===403?"Token nemá právo zapisovať (Contents: Read and write).":s===404?"Repozitár alebo súbor sa nenašiel.":"Chyba GitHubu ("+s+").";
+async function getJson(path){const r=await gh(`contents/${path}?ref=${BRANCH}&t=${Date.now()}`);if(r.status===404)return{data:null,sha:null};if(!r.ok)throw new Error(errText(r.status));const j=await r.json();return{data:JSON.parse(b64dec(j.content)),sha:j.sha}}
+async function putFile(path,b64,sha,message){const r=await gh(`contents/${path}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,content:b64,branch:BRANCH,...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status===409?"Súbor sa medzitým zmenil, skús uložiť znova.":errText(r.status));return r.json()}
+
+// ---------- pripojenie ----------
+async function connect(t){
+  token=t;
+  const r=await gh("");
+  if(!r.ok){token=null;throw new Error(errText(r.status))}
+  const j=await r.json();if(!j.permissions||!j.permissions.push){token=null;throw new Error(errText(403))}
+}
+$("#connect").onclick=async()=>{
+  const t=$("#f-token").value.trim();if(!t)return msg("Vlož token.","err");
+  $("#connect").disabled=true;
+  try{await connect(t);saveTok(t,$("#f-remember").checked);msg("");start()}catch(e){msg(e.message,"err")}
+  $("#connect").disabled=false;
+};
+$("#logout").onclick=()=>{try{localStorage.removeItem(LS);sessionStorage.removeItem(LS)}catch(e){}location.reload()};
+
+// ---------- produkty ----------
+async function tebexToken(){const h=await (await fetch("index.html",{cache:"no-store"})).text();const m=h.match(/TEBEX_PUBLIC_TOKEN:\s*"([^"]+)"/);return m&&m[1]}
+async function loadPkgs(){
+  const tt=await tebexToken();if(!tt)throw new Error("V index.html chýba Tebex token.");
+  const r=await fetch(`https://headless.tebex.io/api/accounts/${tt}/categories?includePackages=1`);
+  const j=await r.json();const seen=new Set();
+  pkgs=(j.data||[]).flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:(c.parent&&c.parent.name?c.parent.name+" · ":"")+c.name}))).filter(p=>!seen.has(p.id)&&seen.add(p.id));
+}
+const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
+function renderList(){
+  $("#plist").innerHTML=pkgs.length?pkgs.map(p=>{const o=ovrOf(p)||{},img=o.image||p.image;
+    return `<button class="pcard" data-id="${p.id}"><div class="im">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:""}</div><div class="t"><small>${esc(p._cat)}</small><div>${esc(o.title||p.name)}</div>${(o.image||o.description||(o.gallery||[]).length||o.title)?'<span class="ed">✎ upravené</span>':""}</div></button>`}).join(""):`<p class="help">Žiadne produkty.</p>`;
+}
+function openEd(id){
+  cur=pkgs.find(p=>p.id==id);const o=ovrOf(cur)||{};
+  $("#ed-name").textContent=cur.name;
+  $("#e-title").value=o.title||"";$("#e-desc").value=o.description||"";
+  $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
+  photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
+  renderPhotos();$("#products").hidden=true;$("#editor").hidden=false;window.scrollTo(0,0);
+}
+function renderPhotos(){
+  $("#photos").innerHTML=photos.map((p,i)=>`<div class="ph${i?"":" main"}"><img src="${esc(p.preview||p.url)}" alt="">${i?"":'<div class="lbl">HLAVNÁ</div>'}<div class="bar"><button data-mv="${i}" data-d="-1" aria-label="Doľava">◀</button><button data-del="${i}">Zmazať</button><button data-mv="${i}" data-d="1" aria-label="Doprava">▶</button></div></div>`).join("")
+    +`<div class="drop" id="drop">+ Pridať fotky<br><small>klikni alebo pretiahni</small></div>`;
+}
+$("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop");if(!b)return;
+  if(b.id==="drop")return $("#file").click();
+  if(b.dataset.del!==undefined){photos.splice(+b.dataset.del,1);renderPhotos()}
+  if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=photos.length)return;[photos[i],photos[j]]=[photos[j],photos[i]];renderPhotos()}
+});
+const addFiles=files=>{[...files].filter(f=>f.type.startsWith("image/")).forEach(f=>photos.push({file:f,preview:URL.createObjectURL(f)}));renderPhotos()};
+$("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+$("#photos").addEventListener("dragover",e=>e.preventDefault());
+$("#photos").addEventListener("drop",e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
+
+const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
+async function fileB64(file){
+  if(file.type==="image/gif"||file.type==="image/webp"&&file.size<3e6){const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});return{b64:d.split(",")[1],ext:file.type==="image/gif"?"gif":"webp"}}
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const g=c.getContext("2d");g.fillStyle="#07030d";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  return{b64:c.toDataURL("image/jpeg",.88).split(",")[1],ext:"jpg"};
+}
+async function writeOvr(change,label){
+  const f=await getJson("packages.json");const d=f.data||{};
+  change(d);ovr=d;
+  await putFile("packages.json",b64enc(JSON.stringify(d,null,2)+"\n"),f.sha,label);
+}
+$("#saveP").onclick=async()=>{
+  const btn=$("#saveP");btn.disabled=true;
+  try{
+    let n=0;
+    for(const p of photos){if(!p.file)continue;n++;msg(`Nahrávam fotku ${n}…`);
+      const {b64,ext}=await fileB64(p.file);const path=`assets/packages/${slug(cur.name)}-${Date.now()}.${ext}`;
+      await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
+    msg("Ukladám…");
+    const urls=photos.map(p=>p.url);
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:$("#e-desc").value.trim()};
+    if(!urls.length)entry.image="";
+    await writeOvr(d=>{delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...entry}},"Úprava produktu: "+cur.name);
+    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();
+  }catch(e){msg(e.message,"err")}
+  btn.disabled=false;
+};
+$("#resetP").onclick=async()=>{
+  if(!cur)return;$("#resetP").disabled=true;
+  try{await writeOvr(d=>{delete d[cur.name];delete d[String(cur.id)]},"Produkt vrátený na Tebex: "+cur.name);msg("Vrátené na údaje z Tebexu ✔","ok");openEd(cur.id);renderList()}catch(e){msg(e.message,"err")}
+  $("#resetP").disabled=false;
+};
+$("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
+$("#back").onclick=()=>{$("#editor").hidden=true;$("#products").hidden=false;msg("")};
+
+// ---------- texty ----------
+function renderTexts(){
+  const c=content;$("#t-hero").value=c.hero?.text||"";$("#t-tags").value=(c.hero?.tags||[]).join(", ");
+  $("#t-advt").value=c.advent?.title||"";$("#t-adv").value=c.advent?.text||"";$("#t-discord").value=c.discord||"";
+  renderFaq();
+}
+function renderFaq(){
+  $("#faq").innerHTML=(content.faq||[]).map((f,i)=>`<div class="faq-item"><label>Otázka</label><input type="text" data-fq="${i}" value="${esc(f.q)}"><label>Odpoveď</label><textarea data-fa="${i}">${esc(f.a)}</textarea><div class="actions"><button class="btn ghost" data-fdel="${i}">Zmazať otázku</button></div></div>`).join("");
+}
+$("#faq").addEventListener("input",e=>{const t=e.target;if(t.dataset.fq)content.faq[t.dataset.fq].q=t.value;if(t.dataset.fa)content.faq[t.dataset.fa].a=t.value});
+$("#faq").addEventListener("click",e=>{const b=e.target.closest("[data-fdel]");if(b){content.faq.splice(+b.dataset.fdel,1);renderFaq()}});
+$("#addFaq").onclick=()=>{(content.faq=content.faq||[]).push({q:"",a:""});renderFaq()};
+$("#saveT").onclick=async()=>{
+  const btn=$("#saveT");btn.disabled=true;
+  try{
+    const f=await getJson("content.json");const c=f.data||{};
+    c.hero={...(c.hero||{}),text:$("#t-hero").value.trim(),tags:$("#t-tags").value.split(",").map(s=>s.trim()).filter(Boolean)};
+    c.advent={...(c.advent||{}),title:$("#t-advt").value.trim(),text:$("#t-adv").value.trim()};
+    c.discord=$("#t-discord").value.trim();
+    c.faq=(content.faq||[]).filter(x=>x.q.trim());
+    await putFile("content.json",b64enc(JSON.stringify(c,null,2)+"\n"),f.sha,"Texty webu");
+    content=c;renderTexts();msg("Texty uložené ✔ Na webe sa ukážu o 1–2 minúty.","ok");
+  }catch(e){msg(e.message,"err")}
+  btn.disabled=false;
+};
+
+// ---------- taby + štart ----------
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#products").hidden=b.dataset.tab!=="products";$("#editor").hidden=true;$("#texts").hidden=b.dataset.tab!=="texts";msg("")});
+
+async function start(){
+  $("#setup").hidden=true;$("#app").hidden=false;$("#logout").hidden=false;
+  try{
+    const [o,c]=await Promise.all([getJson("packages.json"),getJson("content.json")]);
+    ovr=o.data||{};content=c.data||{};renderTexts();
+    await loadPkgs();renderList();
+  }catch(e){msg(e.message,"err")}
+}
+(async()=>{
+  const t=loadTok();
+  if(t){try{await connect(t);return start()}catch(e){msg(e.message+" Zadaj token znova.","err")}}
+  $("#setup").hidden=false;
+})();
+}
+</script>
+</body>
+</html>
