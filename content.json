@@ -1,17 +1,39 @@
 {
   "hero": {
     "text": "Custom peds, props, animations and clothing for your FiveM server. Made by hand, ready to drop in.",
-    "tags": ["Peds", "Props", "Animations", "Clothing"]
+    "tags": [
+      "Peds",
+      "Props",
+      "Animations",
+      "Clothing"
+    ]
   },
   "advent": {
     "title": "Winter Advent",
     "text": "A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one."
   },
   "faq": [
-    {"q": "How do I get my items after buying?", "a": "You log in with your Cfx.re account at checkout. The files are then waiting in your Cfx.re Portal (Granted Assets), ready to download."},
-    {"q": "Do the items work on any framework?", "a": "Peds, props and clothing are standalone streamed assets, so they work on QBCore, ESX, Qbox or vanilla servers."},
-    {"q": "Are the props optimised?", "a": "Yes. Props are kept low-poly with proper LODs so they don't hurt your server's performance."},
-    {"q": "I have an issue with an item. Who do I contact?", "a": "Join our Discord and open a ticket. We usually answer within a day."}
+    {
+      "q": "How do I get my items after buying?",
+      "a": "You log in with your Cfx.re account at checkout. The files are then waiting in your Cfx.re Portal (Granted Assets), ready to download."
+    },
+    {
+      "q": "Do the items work on any framework?",
+      "a": "Peds, props and clothing are standalone streamed assets, so they work on QBCore, ESX, Qbox or vanilla servers."
+    },
+    {
+      "q": "Are the props optimised?",
+      "a": "Yes. Props are kept low-poly with proper LODs so they don't hurt your server's performance."
+    },
+    {
+      "q": "I have an issue with an item. Who do I contact?",
+      "a": "Join our Discord and open a ticket. We usually answer within a day."
+    }
   ],
-  "discord": "https://discord.com/invite/FUH82vDNHP/"
+  "discord": "https://discord.com/invite/FUH82vDNHP/",
+  "seasonal": {
+    "name": "Seasonal Specials",
+    "adventName": "Advent Calendar 2026",
+    "groups": []
+  }
 }
