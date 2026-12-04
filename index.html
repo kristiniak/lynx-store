@@ -97,7 +97,7 @@ a{color:var(--cyan)}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font:600 16px Rajdhani,sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
 .dd{position:relative;display:inline-block}
-.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:15;min-width:100%;background:var(--panel);border:1px solid var(--cyan);box-shadow:var(--glowC);border-radius:14px;padding:6px;display:grid;gap:4px}
+.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:15;min-width:100%;width:max-content;max-width:80vw;background:var(--panel);border:1px solid var(--cyan);box-shadow:var(--glowC);border-radius:14px;padding:6px;display:grid;gap:4px}
 .ddm button{font:600 16px Rajdhani,sans-serif;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--mute);text-align:start;cursor:pointer;white-space:nowrap}
 .ddm button:hover,.ddm button[aria-pressed=true]{background:#22d3ff1a;color:var(--ink)}
 .chip.sm{min-height:36px;font-size:15px}
@@ -418,8 +418,8 @@ document.addEventListener("click",e=>{if(openDD&&!e.target.closest(".dd")){openD
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.g){$("#ppMain").src=t.dataset.g;document.querySelectorAll(".gal button").forEach(b=>b===t?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))}
-  else if(t.dataset.c){const n=t.dataset.c;openDD=t.hasAttribute("aria-expanded")&&openDD!==n?n:null;cat=n;sub="";render()}
-  else if(t.dataset.s!==undefined){sub=t.dataset.s;openDD=null;render()}
+  else if(t.dataset.c){const n=t.dataset.c;if(t.hasAttribute("aria-expanded")){openDD=openDD===n?null:n}else{openDD=null;cat=n;sub=""}render()}
+  else if(t.dataset.s!==undefined){if(openDD)cat=openDD;sub=t.dataset.s;openDD=null;render()}
   else if(t.dataset.a){closeModal();add(t.dataset.a)}
   else if(t.dataset.v)view(t.dataset.v);
   else if(t.dataset.r)remove(t.dataset.r);
