@@ -49,7 +49,7 @@ body.editing{padding-bottom:90px}
 .ed-rte.on{display:flex}
 </style>`);
 
-let pid=null,pname="",blocks=[],dirty=false,drag=null,saving=false;
+let pid=null,pname="",blocks=[],dirty=false,drag=null,saving=false,desc=null,descTouched=false,descBase="";
 const pending=new Map(); // blob url -> File
 
 function bar(){
@@ -58,7 +58,7 @@ function bar(){
   document.body.insertAdjacentHTML("beforeend",`<div class="ed-bar"><b>✎ REŽIM ÚPRAV</b><span class="ed-st" id="edSt"></span>
     <button id="edUndo" disabled>Zahodiť zmeny</button><button class="save" id="edSave" disabled>Uložiť</button><button id="edExit">Ukončiť úpravy</button></div>`);
   $("#edSave").onclick=save;
-  $("#edUndo").onclick=()=>{if(!dirty)return;loadBlocks();render();setDirty(false);status("Zmeny zahodené.")};
+  $("#edUndo").onclick=()=>{if(!dirty)return;loadBlocks();render();mountDesc(false);setDirty(false);status("Zmeny zahodené.")};
   $("#edExit").onclick=()=>{if(dirty&&!confirm("Máš neuložené zmeny. Naozaj odísť?"))return;dirty=false;location.href=location.pathname+location.hash};
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 }
@@ -82,7 +82,15 @@ function palette(show){
 }
 const newBlock=t=>t==="gallery"?{type:t,images:[]}:t==="imagetext"?{type:t,side:"left"}:{type:t};
 
-function loadBlocks(){const o=(window.LYNX&&LYNX.ovr()[String(pid)])||(window.LYNX&&LYNX.ovr()[pname])||{};blocks=JSON.parse(JSON.stringify(o.blocks||[]))}
+function loadBlocks(){const o=(window.LYNX&&LYNX.ovr()[String(pid)])||(window.LYNX&&LYNX.ovr()[pname])||{};blocks=JSON.parse(JSON.stringify(o.blocks||[]));
+  desc=o.description&&window.LynxRTE?LynxRTE.toHtml(o.description):null;descTouched=false}
+function mountDesc(first){
+  const el=document.querySelector(".pp .desc");if(!el)return;
+  if(first)descBase=el.innerHTML;
+  el.contentEditable="true";el.dataset.rich="";el.dataset.ph="Popis produktu… (prázdne = popis z Tebexu)";el.title="Popis produktu – klikni a píš";
+  el.innerHTML=desc!=null?desc:descBase;
+  el.oninput=()=>{desc=el.innerHTML;descTouched=true;setDirty(true)};
+}
 
 function render(){
   const w=$("#lbWrap");if(!w)return;
@@ -183,8 +191,9 @@ async function save(){
     const j=r.ok?await r.json():null,d=j?JSON.parse(b64dec(j.content)):{};
     const prev=d[String(pid)]||d[pname]||{};delete d[pname];
     d[String(pid)]={_nazov:pname,...prev,blocks:out};
+    if(descTouched)d[String(pid)].description=LynxRTE.empty(desc)?"":LynxRTE.clean(desc);
     await putFile("packages.json",b64enc(JSON.stringify(d,null,2)+"\n"),j&&j.sha,"Stránka produktu: "+pname);
-    blocks=out;if(window.LYNX)LYNX.ovr()[String(pid)]=d[String(pid)];
+    blocks=out;descTouched=false;if(window.LYNX)LYNX.ovr()[String(pid)]=d[String(pid)];
     render();saving=false;setDirty(false);status("Uložené ✔ Pre návštevníkov sa zmena ukáže o 1–2 minúty.","ok");
   }catch(e){saving=false;setDirty(true);status(e.message,"err")}
 }
@@ -193,10 +202,18 @@ window.LynxEditor={
   mount(p){
     bar();
     if(!token){status("Na úpravy sa najprv prihlás v admine (admin.html).","err");return}
-    if(pid!==p.id){if(dirty&&!confirm("Máš neuložené zmeny. Zahodiť ich?"))return;pid=p.id;pname=p.name;loadBlocks();setDirty(false);status("Klikni do textu a píš. Bloky ťahaj za ⠿⠿, vedľa seba ich dáš potiahnutím k ľavému alebo pravému okraju bloku.")}
-    palette(true);rteBar();render();bind();
+    const first=pid!==p.id;
+    if(first){if(dirty&&!confirm("Máš neuložené zmeny. Zahodiť ich?"))return;pid=p.id;pname=p.name;loadBlocks();setDirty(false);status("Klikni do textu a píš. Bloky ťahaj za ⠿⠿, vedľa seba ich dáš potiahnutím k ľavému alebo pravému okraju bloku.")}
+    palette(true);rteBar();render();bind();mountDesc(first);
   },
   idle(){bar();palette(false);pid=null;status(token?"Otvor produkt, ktorého stránku chceš upraviť.":"Na úpravy sa najprv prihlás v admine (admin.html).",token?"":"err")}
 };
-if(window.LYNX)LYNX.rerender();
+// načítaj čerstvé skripty a aktuálne packages.json priamo z GitHubu (nie zo starej cache webu)
+const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src+"?v="+Date.now();s.onload=s.onerror=r;document.head.appendChild(s)});
+(async()=>{
+  if(!window.LynxRTE)await load("rte.js");
+  if(!(window.LynxBlocks&&LynxBlocks.v>=2))await load("blocks.js");
+  if(token&&window.LYNX){try{const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(r.ok){const j=await r.json(),d=JSON.parse(b64dec(j.content)),o=LYNX.ovr();Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,d)}}catch(e){}}
+  if(window.LYNX)LYNX.rerender();
+})();
 })();

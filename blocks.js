@@ -42,7 +42,7 @@
   }
   const item=(b,inner)=>inner?`<div class="lbi${b.w==="half"?" half":""}">${inner}</div>`:"";
   window.LynxBlocks={
-    one,
+    v:2,one,
     render:list=>Array.isArray(list)&&list.length?`<div class="lb">${list.map(b=>item(b,one(b))).join("")}</div>`:""
   };
 })();

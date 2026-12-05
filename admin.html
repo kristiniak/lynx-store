@@ -213,7 +213,8 @@ async function loadPkgs(){
   pkgs=(j.data||[]).flatMap(c=>(c.packages||[]).map(p=>({...p,_cat:(c.parent&&c.parent.name?c.parent.name+" · ":"")+c.name}))).filter(p=>!seen.has(p.id)&&seen.add(p.id));
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
-let pend=[];
+let pend=[],edSnap="";
+$("#visual").addEventListener("click",e=>{if($("#e-title").value+"|"+$("#e-desc").innerHTML!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
 const allP=()=>[...pkgs,...pend];
 function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
 function renderList(){
@@ -225,6 +226,7 @@ function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
   $("#ed-name").textContent=cur.name;
   $("#e-title").value=o.title||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
+  edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML;
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
@@ -271,7 +273,7 @@ $("#saveP").onclick=async()=>{
     const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML)};
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
-    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();
+    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML;
   }catch(e){msg(e.message,"err")}
   btn.disabled=false;
 };
