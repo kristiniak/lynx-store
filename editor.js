@@ -51,7 +51,7 @@ body.embed .ed-bar b{display:none}
 .ed-end{margin-top:26px;padding:22px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
 .ed-end.over{border-color:var(--pink);color:var(--ink)}
 .ed-b.dragging{opacity:.35}
-.ed-rte{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:95;max-width:calc(100vw - 20px);box-shadow:0 0 18px #22d3ff55;display:none}
+.ed-rte{position:fixed;left:10px;top:10px;z-index:95;max-width:calc(100vw - 20px);box-shadow:0 0 18px #22d3ff55;display:none}
 .ed-rte.on{display:flex}
 </style>`);
 
@@ -77,7 +77,14 @@ function setDirty(v){dirty=v;toParent({type:"lynx-dirty",v});$("#edSave").disabl
 
 function rteBar(){
   if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();t.classList.add("ed-rte");document.body.appendChild(t);
-  document.addEventListener("focusin",e=>{if(e.target.closest("[data-rich]"))t.classList.add("on");else if(!e.target.closest(".ed-rte"))t.classList.remove("on")});
+  let el=null;
+  // lišta vždy tesne nad textom, ktorý upravuješ; pri dlhom texte sa drží hore na obrazovke, kým je text vidno
+  const place=()=>{if(!el||!t.classList.contains("on"))return;if(!document.body.contains(el)){el=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-rich]");if(!el)return}
+    const r=el.getBoundingClientRect(),h=t.offsetHeight,w=Math.min(t.scrollWidth,window.innerWidth-20);
+    let top=r.top-h-8;const minTop=window.innerWidth>800?72:8;if(top<minTop)top=Math.min(minTop,r.bottom-h);
+    t.style.top=Math.max(4,top)+"px";t.style.left=Math.max(10,Math.min(r.left,window.innerWidth-w-10))+"px"};
+  document.addEventListener("focusin",e=>{const a=e.target.closest("[data-rich]");if(a){el=a;t.classList.add("on");place()}else if(!e.target.closest(".ed-rte"))t.classList.remove("on")});
+  window.addEventListener("scroll",place,{passive:true});window.addEventListener("resize",place);document.addEventListener("input",place);
 }
 function palette(show){
   let p=$(".ed-pal");
