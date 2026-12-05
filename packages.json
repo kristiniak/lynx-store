@@ -8,7 +8,7 @@
     "description": "",
     "title": "",
     "ratio": "",
-    "fit": "",
+    "fit": "contain",
     "box": "below",
     "video": "",
     "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/7e182b459e813b116f85f99159e268ea10fd7814.png"
