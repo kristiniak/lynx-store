@@ -9,7 +9,18 @@
     "video": "https://www.youtube.com/watch?v=2D5XI8weHlE",
     "blocks": [
       {
-        "type": "desc"
+        "type": "image",
+        "src": "assets/packages/pets-set-1796435809735-z6jg.jpg",
+        "w": "half"
+      },
+      {
+        "type": "image",
+        "w": "half",
+        "src": "assets/packages/pets-set-1796435811940-0b6u.jpg"
+      },
+      {
+        "type": "desc",
+        "w": "half"
       }
     ]
   },
