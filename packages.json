@@ -50,7 +50,7 @@
     "gallery": [
       "assets/packages/kitchen-1796438604730.jpg"
     ],
-    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><b><span style=\"font-family:Orbitron\">What you get</span></b></span></h3><p></p><p></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> The set includes 38 props</p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> 3 variants of color (wood, blue, green)</p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> 12 pieces of furniture props and a background for each kitchen</p><p></p><p></p><p></p><div><br></div>",
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><b><span style=\"font-family:Orbitron\">What you get</span></b></span></h3><p></p><p></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> <span style=\"color:rgb(246, 238, 254)\">The set includes 38 props</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> <span style=\"color:rgb(246, 238, 254)\">3 variants of color (wood, blue, green)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> <span style=\"color:rgb(246, 238, 254)\">12 pieces of furniture props and a background for each kitchen</span></p><p></p><p></p><p></p><div><br></div>",
     "title": "",
     "ratio": "",
     "fit": "contain",
@@ -62,7 +62,8 @@
       {
         "type": "desc"
       }
-    ]
+    ],
+    "tiles": ""
   },
   "6727284": {
     "_nazov": "Outdoor Set",
