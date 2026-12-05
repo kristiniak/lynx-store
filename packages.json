@@ -105,6 +105,27 @@
     "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/74ff75586d57b3b8dd4515504e664008fc26c6a1.gif",
     "split": 63
   },
+  "6869279": {
+    "_nazov": "Cinema Props",
+    "image": "assets/packages/cinema-props-1796442620850.jpg",
+    "gallery": [
+      "assets/packages/cinema-props-1796442622852.jpg"
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"font-family:Orbitron\"><span style=\"color:rgb(255, 43, 214)\">What you get<br><br></span></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Popcorn → Small, Medium, Large</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Nachos → Small, Medium, Large</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Soda → Small, Medium, Large</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Ticket&nbsp;</span></p>",
+    "title": "",
+    "ratio": "",
+    "fit": "contain",
+    "box": "below",
+    "split": 43,
+    "tiles": "",
+    "video": "https://youtu.be/Fj9NXQlTyVw",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/aaf21d80bf16128fa5cda3309980f25028f50f21.gif",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "6881062": {
     "_nazov": "Bundle v1",
     "image": "",
@@ -154,11 +175,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Cinema Props": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Female Pose - Lying": {
     "image": "",
     "gallery": [],
