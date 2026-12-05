@@ -18,6 +18,8 @@ h2{font-size:22px;color:var(--cyan);text-shadow:var(--glowC);margin-bottom:14px}
 .top h1{font-size:18px;letter-spacing:.1em}.top h1 b{color:var(--pink);text-shadow:var(--glowP)}
 .top a{color:var(--mute);margin-inline-start:auto;text-decoration:none;font-weight:600}
 .wrap{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+body.wide .wrap{max-width:1500px}
+.savebar{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .tabs button,.btn{font:700 16px Rajdhani,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{border-color:var(--cyan);color:var(--ink);box-shadow:var(--glowC)}
@@ -132,16 +134,13 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
           <div><label for="e-ratio">Formát náhľadu hlavnej fotky <span class="help">(po kliknutí sa ukáže celá)</span></label><select id="e-ratio" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Pôvodný (celá fotka)</option><option value="1/1">1:1 štvorec</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9 široký</option><option value="3/4">3:4 na výšku</option></select></div>
           <div><label for="e-fit">Fotky vedľa hlavnej</label><select id="e-fit" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Orezať, aby lícovali</option><option value="contain">Ukázať celé (neorezávať)</option></select></div>
           <div><label for="e-box">Box s názvom a cenou</label><select id="e-box" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Vedľa fotiek</option><option value="below">Pod fotkami (fotky na celú šírku)</option></select></div>
+          <div><label for="e-split">Šírka hlavnej fotky: <b id="e-split-v">66 %</b> <span class="help">(zvyšok majú fotky vedľa nej)</span></label><input type="range" id="e-split" min="30" max="85" step="1" value="66" style="width:100%"></div>
           <div><label for="e-video">YouTube video <span class="help">(odkaz – na webe bude tlačidlo ▶ Video)</span></label><input type="text" id="e-video" placeholder="https://www.youtube.com/watch?v=…"></div>
         </div>
-        <label for="e-desc">Popis <span class="help">(prázdne = popis z Tebexu)</span></label>
-        <div id="descBar"></div>
-        <div id="e-desc" class="rte-area" contenteditable="true" data-rich data-ph="Popis produktu…" style="margin-top:6px"></div>
-        <details class="help"><summary>Popis z Tebexu</summary><div class="tebex" id="tebexDesc"></div></details>
-        <h2 style="margin-top:28px">Stránka produktu</h2>
-        <p class="help">Stránku produktu skladáš priamo na webe – vidíš ju presne tak, ako ju uvidia zákazníci. Bloky (text, obrázky, video…) ťaháš myšou.</p>
-        <a class="btn c" id="visual" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">🎨 Upraviť stránku produktu</a>
-        <div class="actions"><button class="btn" id="saveP">Uložiť</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button></div>
+        <h2 style="margin-top:28px">Stránka produktu – živý náhľad</h2>
+        <p class="help">Tu vidíš stránku tak, ako ju uvidia zákazníci, a všetky zmeny hore sa tu hneď ukážu. Popis a bloky (text, obrázky, video…) upravuješ priamo v nej – klikni do textu, bloky ťahaj za ⠿⠿. Všetko uložíš jedným tlačidlom Uložiť.</p>
+        <iframe id="pageFrame" title="Stránka produktu" style="width:100%;height:85vh;border:2px solid var(--line);border-radius:14px;background:#07030d;display:block"></iframe>
+        <div class="actions savebar"><button class="btn" id="saveP">Uložiť všetko</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button><span class="help" id="saveSt"></span></div>
       </div>
     </section>
 
@@ -187,7 +186,7 @@ const LS="lynx_admin";
 const OWNER="kristiniak",REPO="lynx-store",BRANCH="main";
 let token=null,pkgs=[],ovr={},cur=null,photos=[],content={};
 
-function msg(t,type="info"){$("#msg").innerHTML=t?`<div class="msg ${type}">${t}</div>`:"";if(t)window.scrollTo(0,0)}
+function msg(t,type="info"){$("#msg").innerHTML=t?`<div class="msg ${type}">${t}</div>`:"";const st=document.getElementById("saveSt");if(st)st.innerHTML=t?`<span style="color:${type==="err"?"#ff6b8b":type==="ok"?"var(--cyan)":"var(--mute)"}">${t}</span>`:"";if(t&&(!document.getElementById("editor")||document.getElementById("editor").hidden))window.scrollTo(0,0)}
 const loadTok=()=>{try{return localStorage.getItem(LS)||sessionStorage.getItem(LS)}catch(e){return null}};
 const saveTok=(t,rem)=>{try{localStorage.removeItem(LS);sessionStorage.removeItem(LS);(rem?localStorage:sessionStorage).setItem(LS,t)}catch(e){}};
 
@@ -223,26 +222,34 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-desc").innerHTML,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value].join("|");
-$("#visual").addEventListener("click",e=>{if(snap()!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
+const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,photos.map(p=>p.url||"new").join(",")].join("|");
+let pageDirty=false,collectWait=null;
+const frame=()=>$("#pageFrame").contentWindow;
+const fields=()=>{const urls=photos.map(p=>p.preview||p.url);const sp=+$("#e-split").value;return{title:$("#e-title").value.trim(),image:urls[0]||"",gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,video:$("#e-video").value.trim(),thumb:thumb?(thumb.preview||thumb.url):""}};
+function preview(){if(!cur)return;$("#e-split-v").textContent=$("#e-split").value+" %";try{frame().postMessage({type:"lynx-preview",id:cur.id,data:fields()},location.origin)}catch(e){}}
+["e-title","e-ratio","e-fit","e-box","e-split","e-video"].forEach(id=>$("#"+id).addEventListener("input",preview));
+$("#pageFrame").addEventListener("load",()=>{setTimeout(preview,300);setTimeout(preview,2500)});
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;
+  if(e.data.type==="lynx-dirty")pageDirty=!!e.data.v;
+  if(e.data.type==="lynx-collected"&&collectWait){collectWait(e.data);collectWait=null}});
+const collectPage=()=>new Promise((res,rej)=>{const t=setTimeout(()=>{collectWait=null;rej(new Error("Stránka produktu ešte nie je načítaná – skús o chvíľu."))},60000);collectWait=d=>{clearTimeout(t);d.error?rej(new Error(d.error)):res(d.data)};frame().postMessage({type:"lynx-collect"},location.origin)});
+const unsaved=()=>snap()!==edSnap||photos.some(p=>p.file)||(thumb&&thumb.file)||pageDirty;
 const allP=()=>[...pkgs,...pend];
 function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
 function renderList(){
   calcPend();const L=allP();
-  $("#plist").innerHTML=L.length?L.map(p=>{const o=ovrOf(p)||{},img=o.image||p.image;
+  $("#plist").innerHTML=L.length?L.map(p=>{const o=ovrOf(p)||{},img=o.thumb||o.image||p.image;
     return `<button class="pcard" data-id="${p.id}"><div class="im">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:""}</div><div class="t"><small>${esc(p._cat)}</small><div>${esc(o.title||p.name)}</div>${(o.image||o.description||(o.gallery||[]).length||o.title||(o.blocks||[]).length)?'<span class="ed">✎ upravené</span>':""}</div></button>`}).join(""):`<p class="help">Žiadne produkty.</p>`;
 }
 function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};thumb=o.thumb?{url:o.thumb}:null;pasteTo="photos";
   $("#ed-name").textContent=cur.name;
-  $("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
-  edSnap=snap();
+  $("#e-split").value=o.split||66;$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
-  $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
-  $("#visual").href="./?edit#package-"+cur.id;
+  pageDirty=false;$("#pageFrame").src="./?edit&embed&v="+Date.now()+"#package-"+cur.id;document.body.classList.add("wide");
   renderThumb();
-  renderPhotos();$("#products").hidden=true;$("#editor").hidden=false;window.scrollTo(0,0);
+  renderPhotos();edSnap=snap();$("#products").hidden=true;$("#editor").hidden=false;window.scrollTo(0,0);
 }
 let thumb=null,pasteTo="photos";
 function renderThumb(){
@@ -250,6 +257,7 @@ function renderThumb(){
   $("#thumbBox").innerHTML=(src?`<div class="ph main"><img src="${esc(src)}" alt=""><div class="lbl">NÁHĽAD</div><div class="bar"><button data-tdel>Zmazať</button></div></div>`:"")
     +`<div class="drop" id="tdrop">${src?"Zmeniť náhľad":"+ Vybrať náhľad"}<br><small>klikni, pretiahni alebo Ctrl+V${src?"":"<br>(prázdne = hlavná fotka)"}</small></div>`
     +(cur&&cur.image&&(!thumb||thumb.url!==cur.image)?`<div class="drop" id="tteb"><img src="${esc(cur.image)}" alt="" style="width:70px;height:70px;object-fit:contain;border-radius:8px"><small>Použiť fotku z Tebexu</small></div>`:"");
+  preview();
 }
 const setThumb=f=>{if(f&&f.type.startsWith("image/")){thumb={file:f,preview:URL.createObjectURL(f)};renderThumb()}};
 $("#thumbBox").addEventListener("click",e=>{pasteTo="thumb";
@@ -263,6 +271,7 @@ $("#photos").addEventListener("pointerdown",()=>pasteTo="photos");
 function renderPhotos(){
   $("#photos").innerHTML=photos.map((p,i)=>`<div class="ph${i?"":" main"}"><img src="${esc(p.preview||p.url)}" alt="">${i?"":'<div class="lbl">HLAVNÁ</div>'}<div class="bar"><button data-mv="${i}" data-d="-1" aria-label="Doľava">◀</button><button data-del="${i}">Zmazať</button><button data-mv="${i}" data-d="1" aria-label="Doprava">▶</button></div></div>`).join("")
     +`<div class="drop" id="drop">+ Pridať fotky<br><small>klikni, pretiahni alebo Ctrl+V</small></div>`;
+  preview();
 }
 $("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop");if(!b)return;
   if(b.id==="drop")return $("#file").click();
@@ -272,7 +281,7 @@ $("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop
 const addFiles=files=>{[...files].filter(f=>f.type.startsWith("image/")).forEach(f=>photos.push({file:f,preview:URL.createObjectURL(f)}));renderPhotos()};
 $("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 $("#photos").addEventListener("dragover",e=>e.preventDefault());
-document.addEventListener("paste",e=>{if($("#editor").hidden)return;const fs=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;if(e.target.closest&&e.target.closest("#e-desc"))e.preventDefault();if(pasteTo==="thumb"){e.preventDefault();setThumb(fs[0]);return msg("Náhľad vložený zo schránky ✔ Nezabudni Uložiť.","ok")}addFiles(fs);msg("Vložená fotka zo schránky ✔ Nezabudni Uložiť.","ok")});
+document.addEventListener("paste",e=>{if($("#editor").hidden)return;const fs=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;if(pasteTo==="thumb"){e.preventDefault();setThumb(fs[0]);return msg("Náhľad vložený zo schránky ✔ Nezabudni Uložiť.","ok")}addFiles(fs);msg("Vložená fotka zo schránky ✔ Nezabudni Uložiť.","ok")});
 $("#photos").addEventListener("drop",e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
 
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
@@ -297,12 +306,17 @@ $("#saveP").onclick=async()=>{
       const {b64,ext}=await fileB64(p.file);const path=`assets/packages/${slug(cur.name)}-${Date.now()}.${ext}`;
       await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
     if(thumb&&thumb.file){msg("Nahrávam náhľad…");const {b64,ext}=await fileB64(thumb.file);const path=`assets/packages/${slug(cur.name)}-nahlad-${Date.now()}.${ext}`;await putFile(path,b64,null,"Náhľad: "+cur.name);thumb.url=path;delete thumb.file}
+    msg("Ukladám stránku produktu…");
+    const page=await collectPage();
     msg("Ukladám…");
-    const urls=photos.map(p=>p.url);
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
+    const urls=photos.map(p=>p.url);const sp=+$("#e-split").value;
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
+    if(!page.skip)entry.blocks=page.blocks;
+    if(page.description!==undefined)entry.description=page.description;
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
-    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=snap();
+    try{frame().postMessage({type:"lynx-saved",entry:ovr[String(cur.id)]},location.origin)}catch(e){}pageDirty=false;
+    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");$("#saveSt").textContent="Uložené ✔";renderList();edSnap=snap();
   }catch(e){msg(e.message,"err")}
   btn.disabled=false;
 };
@@ -314,7 +328,7 @@ $("#resetP").onclick=async()=>{
   $("#resetP").disabled=false;
 };
 $("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
-$("#back").onclick=()=>{$("#editor").hidden=true;$("#products").hidden=false;msg("")};
+$("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
 
 $("#addPend").onclick=async()=>{
   const id=$("#n-id").value.replace(/\D/g,""),name=$("#n-name").value.trim();
@@ -380,7 +394,6 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
   $("#products").hidden=b.dataset.tab!=="products";$("#editor").hidden=true;$("#texts").hidden=b.dataset.tab!=="texts";$("#seasonal").hidden=b.dataset.tab!=="seasonal";msg("")});
 
 async function start(){
-  if(!$("#descBar").firstChild)$("#descBar").appendChild(LynxRTE.toolbar());
   $("#setup").hidden=true;$("#app").hidden=false;$("#logout").hidden=false;
   try{
     const [o,c]=await Promise.all([getJson("packages.json"),getJson("content.json")]);

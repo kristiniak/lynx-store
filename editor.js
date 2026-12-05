@@ -3,12 +3,15 @@
 const OWNER="kristiniak",REPO="lynx-store",BRANCH="main",LS="lynx_admin";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EMBED=new URLSearchParams(location.search).has("embed")&&window.parent!==window;
+const toParent=m=>{if(EMBED)try{parent.postMessage(m,location.origin)}catch(e){}};
 const token=(()=>{try{return localStorage.getItem(LS)||sessionStorage.getItem(LS)}catch(e){return null}})();
 const NAMES={desc:"Popis produktu",heading:"Nadpis",text:"Text",quote:"Zvýraznený text",image:"Obrázok",imagetext:"Obrázok s textom",gallery:"Galéria",video:"YouTube video"};
 const ICONS={heading:"H",text:"¶",quote:"❝",image:"🖼",imagetext:"▣",gallery:"▦",video:"▶"};
 
 document.head.insertAdjacentHTML("beforeend",`<style>
 body.editing{padding-bottom:90px}
+body.embed .ed-bar b{display:none}
 .ed-bar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#0d0616f2;backdrop-filter:blur(10px);border-top:2px solid var(--cyan);box-shadow:0 0 24px #22d3ff55;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px max(3vw,14px);font:600 16px Rajdhani,sans-serif}
 .ed-bar b{color:var(--cyan);font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:.06em}
 .ed-st{color:var(--mute);margin-inline-end:auto}
@@ -64,10 +67,11 @@ function bar(){
   $("#edSave").onclick=save;
   $("#edUndo").onclick=()=>{if(!dirty||!confirm("Naozaj zahodiť všetky neuložené zmeny?"))return;loadBlocks();render();setDirty(false);status("Zmeny zahodené.")};
   $("#edExit").onclick=()=>{if(dirty&&!confirm("Máš neuložené zmeny. Naozaj odísť?"))return;dirty=false;location.href=location.pathname+location.hash};
-  window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+  if(EMBED){$("#edSave").hidden=true;$("#edExit").hidden=true;document.body.classList.add("embed")}
+  else window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 }
 function status(t,cls=""){const s=$("#edSt");if(s){s.textContent=t;s.className="ed-st "+cls}}
-function setDirty(v){dirty=v;$("#edSave").disabled=!v||saving;$("#edUndo").disabled=!v;if(v)status("Neuložené zmeny")}
+function setDirty(v){dirty=v;toParent({type:"lynx-dirty",v});$("#edSave").disabled=!v||saving;$("#edUndo").disabled=!v;if(v)status("Neuložené zmeny")}
 
 function rteBar(){
   if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();t.classList.add("ed-rte");document.body.appendChild(t);
@@ -193,17 +197,28 @@ async function fileB64(file){
   return{b64:c.toDataURL("image/jpeg",.88).split(",")[1],ext:"jpg"};
 }
 async function up(u){if(!String(u).startsWith("blob:"))return u;const f=pending.get(u);if(!f)return"";status("Nahrávam obrázky…");const{b64,ext}=await fileB64(f);const path=`assets/packages/${slug(pname)}-${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`;await putFile(path,b64,null,"Fotka: "+pname);preview.set(path,u);return path}
+async function collect(){
+  if(!pid)return{skip:true};
+  const out=[];
+  for(const b of blocks){const c={...b};if(c.src)c.src=await up(c.src);if(c.type==="gallery"){const l=[];for(const u of c.images||[]){const p=await up(u);if(p)l.push(p)}c.images=l}if(!c.w)delete c.w;out.push(c)}
+  const r={blocks:out};if(descTouched)r.description=LynxRTE.empty(desc)?"":LynxRTE.clean(desc);return r;
+}
+// vložené v admine: admin si vyžiada bloky, uloží všetko naraz a potvrdí
+window.addEventListener("message",async e=>{if(e.origin!==location.origin||!e.data)return;const m=e.data;
+  if(m.type==="lynx-collect"){try{toParent({type:"lynx-collected",data:await collect()})}catch(x){toParent({type:"lynx-collected",error:x.message})}}
+  if(m.type==="lynx-saved"){blocks=JSON.parse(JSON.stringify(m.entry.blocks||blocks));descTouched=false;if(window.LYNX)LYNX.ovr()[String(pid)]=m.entry;render();setDirty(false);status("Uložené ✔","ok")}
+  if(m.type==="lynx-preview"&&window.LYNX)LYNX.preview(m.id,m.data);
+});
 async function save(){
   if(saving)return;saving=true;$("#edSave").disabled=true;
   try{
-    const out=[];
-    for(const b of blocks){const c={...b};if(c.src)c.src=await up(c.src);if(c.type==="gallery"){const l=[];for(const u of c.images||[]){const p=await up(u);if(p)l.push(p)}c.images=l}if(!c.w)delete c.w;out.push(c)}
+    const {blocks:out,description}=await collect();
     status("Ukladám…");
     const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(!r.ok&&r.status!==404)throw new Error(errText(r.status));
     const j=r.ok?await r.json():null,d=j?JSON.parse(b64dec(j.content)):{};
     const prev=d[String(pid)]||d[pname]||{};delete d[pname];
     d[String(pid)]={_nazov:pname,...prev,blocks:out};
-    if(descTouched)d[String(pid)].description=LynxRTE.empty(desc)?"":LynxRTE.clean(desc);
+    if(description!==undefined)d[String(pid)].description=description;
     await putFile("packages.json",b64enc(JSON.stringify(d,null,2)+"\n"),j&&j.sha,"Stránka produktu: "+pname);
     blocks=out;descTouched=false;if(window.LYNX)LYNX.ovr()[String(pid)]=d[String(pid)];
     render();saving=false;setDirty(false);status("Uložené ✔ Pre návštevníkov sa zmena ukáže o 1–2 minúty.","ok");
