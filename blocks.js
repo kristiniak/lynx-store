@@ -16,7 +16,7 @@
 .lb .bit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
 .lb .bit.right>figure{order:2}
 .lb .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.lb .bg img{aspect-ratio:16/10;object-fit:cover}
+.lb .bg img{height:auto;object-fit:contain}
 .lb .bv{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:2px solid var(--cyan,#22d3ff);box-shadow:0 0 6px #22d3ff,0 0 18px #22d3ff99}
 .lb .bv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .lb .bq{border-inline-start:4px solid var(--cyan,#22d3ff);padding:6px 0 6px 18px;font:600 22px/1.4 Rajdhani,sans-serif;color:var(--ink,#f6eefe)}
@@ -51,7 +51,7 @@
   const item=(b,inner)=>inner?`<div class="lbi${wcls(b)}">${inner}</div>`:"";
   const withDesc=list=>{list=Array.isArray(list)?list:[];return list.some(b=>b.type==="desc")?list:[{type:"desc"},...list]};
   window.LynxBlocks={
-    v:4,one,wcls,withDesc,
+    v:5,one,wcls,withDesc,
     render:(list,ctx)=>{const l=withDesc(list).map(b=>item(b,one(b,false,ctx))).join("");return l?`<div class="lb">${l}</div>`:""}
   };
 })();

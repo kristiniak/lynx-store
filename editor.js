@@ -212,7 +212,7 @@ window.LynxEditor={
 const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src+"?v="+Date.now();s.onload=s.onerror=r;document.head.appendChild(s)});
 (async()=>{
   if(!window.LynxRTE)await load("rte.js");
-  if(!(window.LynxBlocks&&LynxBlocks.v>=4))await load("blocks.js");
+  if(!(window.LynxBlocks&&LynxBlocks.v>=5))await load("blocks.js");
   if(token&&window.LYNX){try{const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(r.ok){const j=await r.json(),d=JSON.parse(b64dec(j.content)),o=LYNX.ovr();Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,d)}}catch(e){}}
   if(window.LYNX)LYNX.rerender();
 })();
