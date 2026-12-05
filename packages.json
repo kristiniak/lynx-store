@@ -1,15 +1,6 @@
 {
   "6865060": {
     "_nazov": "Pets Set",
-    "title": "",
-    "image": "",
-    "gallery": [
-      "assets/packages/pets-set-1796436748814.jpg",
-      "assets/packages/pets-set-1796436751248.jpg"
-    ],
-    "description": "",
-    "ratio": "",
-    "video": "https://www.youtube.com/watch?v=2D5XI8weHlE",
     "blocks": [
       {
         "type": "desc",
