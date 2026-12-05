@@ -1,9 +1,11 @@
 /* LYNX STORE – product page blocks (used by index.html, admin.html and editor.js) */
 (function(){
   const css=`
-.lb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,44px);margin-top:clamp(32px,5vw,60px);align-items:start}
-.lbi{grid-column:1/-1;min-width:0}
-.lbi.half{grid-column:auto}
+.lb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:clamp(24px,4vw,40px);align-items:start}
+.lbi{grid-column:span 12;min-width:0}
+.lbi.half{grid-column:span 6}.lbi.third{grid-column:span 4}.lbi.quarter{grid-column:span 3}.lbi.twothird{grid-column:span 8}
+.lb .desc-b{color:var(--mute,#b6a3c9);font-size:17px;line-height:1.65}
+.lb .desc-b p{margin:0 0 12px}
 .lb h2.bh{font:800 clamp(24px,3.2vw,34px)/1.1 Orbitron,sans-serif;color:var(--pink,#ff2bd6);text-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd699;margin:0}
 .lb .bt{color:var(--mute,#b6a3c9);font-size:18px;line-height:1.65;max-width:760px}
 .lb .bt p{margin:0 0 12px}
@@ -12,12 +14,12 @@
 .lb figcaption{color:var(--mute,#b6a3c9);font-size:15px;text-align:center;margin-top:8px}
 .lb .bit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
 .lb .bit.right>figure{order:2}
-.lb .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.lb .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .lb .bg img{aspect-ratio:16/10;object-fit:cover}
 .lb .bv{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:2px solid var(--cyan,#22d3ff);box-shadow:0 0 6px #22d3ff,0 0 18px #22d3ff99}
 .lb .bv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .lb .bq{border-inline-start:4px solid var(--cyan,#22d3ff);padding:6px 0 6px 18px;font:600 22px/1.4 Rajdhani,sans-serif;color:var(--ink,#f6eefe)}
-@media(max-width:700px){.lb{grid-template-columns:1fr}.lbi.half{grid-column:1/-1}.lb .bit{grid-template-columns:1fr}.lb .bit.right>figure{order:0}}`;
+@media(max-width:700px){.lbi.half,.lbi.third,.lbi.twothird{grid-column:span 12}.lbi.quarter{grid-column:span 6}.lb .bit{grid-template-columns:1fr}.lb .bit.right>figure{order:0}}`;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const paras=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
@@ -25,11 +27,12 @@
   const body=(b,ed)=>{const r=rich(b);if(r!=null)return r;return ed?esc(b.text||"").replace(/\n/g,"<br>"):paras(b.text)};
   const yt=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m&&m[1]};
   /* ed = edit mode: adds editable hooks and empty placeholders */
-  function one(b,ed){
+  function one(b,ed,ctx){
     const ce=(f,ph)=>ed?` contenteditable="true" data-f="${f}" data-ph="${esc(ph)}"`:"";
     const im=(src,attr)=>src?`<img src="${esc(src)}" alt="" loading="lazy"${attr||""}>`:(ed?`<div class="ed-noimg"${attr||""}>Klikni a vyber obrázok</div>`:"");
     const show=v=>ed||v;
     switch(b.type){
+      case "desc":return ed?`<div class="desc-b" contenteditable="true" data-rich data-desc data-ph="Popis produktu… (prázdne = popis z Tebexu)">${(ctx&&ctx.desc)||""}</div>`:(ctx&&ctx.desc?`<div class="desc-b">${ctx.desc}</div>`:"");
       case "heading":return show(b.text)?`<h2 class="bh"${ce("text","Nadpis")}>${esc(b.text||"")}</h2>`:"";
       case "text":return show(b.text||b.html)?`<div class="bt"${ce("text","Sem napíš text…")}${ed?" data-rich":""}>${body(b,ed)}</div>`:"";
       case "quote":return show(b.text)?`<div class="bq"${ce("text","Zvýraznený text")}>${esc(b.text||"")}</div>`:"";
@@ -40,9 +43,12 @@
     }
     return "";
   }
-  const item=(b,inner)=>inner?`<div class="lbi${b.w==="half"?" half":""}">${inner}</div>`:"";
+  const W={half:"half",third:"third",quarter:"quarter",twothird:"twothird"};
+  const wcls=b=>W[b.w]?" "+W[b.w]:"";
+  const item=(b,inner)=>inner?`<div class="lbi${wcls(b)}">${inner}</div>`:"";
+  const withDesc=list=>{list=Array.isArray(list)?list:[];return list.some(b=>b.type==="desc")?list:[{type:"desc"},...list]};
   window.LynxBlocks={
-    v:2,one,
-    render:list=>Array.isArray(list)&&list.length?`<div class="lb">${list.map(b=>item(b,one(b))).join("")}</div>`:""
+    v:3,one,wcls,withDesc,
+    render:(list,ctx)=>{const l=withDesc(list).map(b=>item(b,one(b,false,ctx))).join("");return l?`<div class="lb">${l}</div>`:""}
   };
 })();

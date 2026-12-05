@@ -125,6 +125,10 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <label>Fotky <span class="help">(prvá je hlavná, šípkami meníš poradie)</span></label>
         <div class="photos" id="photos"></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px">
+          <div><label for="e-ratio">Formát hlavnej fotky na webe</label><select id="e-ratio" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Pôvodný (celá fotka)</option><option value="1/1">1:1 štvorec</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9 široký</option><option value="3/4">3:4 na výšku</option></select></div>
+          <div><label for="e-video">YouTube video <span class="help">(odkaz – na webe bude tlačidlo ▶ Video)</span></label><input type="text" id="e-video" placeholder="https://www.youtube.com/watch?v=…"></div>
+        </div>
         <label for="e-desc">Popis <span class="help">(prázdne = popis z Tebexu)</span></label>
         <div id="descBar"></div>
         <div id="e-desc" class="rte-area" contenteditable="true" data-rich data-ph="Popis produktu…" style="margin-top:6px"></div>
@@ -214,7 +218,7 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-$("#visual").addEventListener("click",e=>{if($("#e-title").value+"|"+$("#e-desc").innerHTML!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
+$("#visual").addEventListener("click",e=>{if($("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
 const allP=()=>[...pkgs,...pend];
 function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
 function renderList(){
@@ -225,8 +229,8 @@ function renderList(){
 function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
   $("#ed-name").textContent=cur.name;
-  $("#e-title").value=o.title||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
-  edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML;
+  $("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
+  edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value;
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
@@ -270,10 +274,10 @@ $("#saveP").onclick=async()=>{
       await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML)};
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,video:$("#e-video").value.trim()};
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
-    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML;
+    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value;
   }catch(e){msg(e.message,"err")}
   btn.disabled=false;
 };

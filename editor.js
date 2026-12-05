@@ -4,7 +4,7 @@ const OWNER="kristiniak",REPO="lynx-store",BRANCH="main",LS="lynx_admin";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const token=(()=>{try{return localStorage.getItem(LS)||sessionStorage.getItem(LS)}catch(e){return null}})();
-const NAMES={heading:"Nadpis",text:"Text",quote:"Zvýraznený text",image:"Obrázok",imagetext:"Obrázok s textom",gallery:"Galéria",video:"YouTube video"};
+const NAMES={desc:"Popis produktu",heading:"Nadpis",text:"Text",quote:"Zvýraznený text",image:"Obrázok",imagetext:"Obrázok s textom",gallery:"Galéria",video:"YouTube video"};
 const ICONS={heading:"H",text:"¶",quote:"❝",image:"🖼",imagetext:"▣",gallery:"▦",video:"▶"};
 
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -30,6 +30,7 @@ body.editing{padding-bottom:90px}
 .ed-b:hover .ed-chrome,.ed-b:focus-within .ed-chrome{opacity:1}
 .ed-chrome>*{font:700 13px Rajdhani,sans-serif;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--cyan);background:#0d0616;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
 .ed-h{cursor:grab;letter-spacing:-2px;font-size:16px}
+.ed-chrome select{font:700 13px Rajdhani,sans-serif;min-height:30px;border-radius:8px;border:1px solid var(--cyan);background:#0d0616;color:var(--ink)}
 .ed-chrome .ed-del{border-color:#ff6b8b;color:#ff6b8b}
 [contenteditable]{outline:none;cursor:text;min-height:1.2em}
 [contenteditable]:focus{background:#22d3ff0d;border-radius:6px}
@@ -58,7 +59,7 @@ function bar(){
   document.body.insertAdjacentHTML("beforeend",`<div class="ed-bar"><b>✎ REŽIM ÚPRAV</b><span class="ed-st" id="edSt"></span>
     <button id="edUndo" disabled>Zahodiť zmeny</button><button class="save" id="edSave" disabled>Uložiť</button><button id="edExit">Ukončiť úpravy</button></div>`);
   $("#edSave").onclick=save;
-  $("#edUndo").onclick=()=>{if(!dirty)return;loadBlocks();render();mountDesc(false);setDirty(false);status("Zmeny zahodené.")};
+  $("#edUndo").onclick=()=>{if(!dirty)return;loadBlocks();render();setDirty(false);status("Zmeny zahodené.")};
   $("#edExit").onclick=()=>{if(dirty&&!confirm("Máš neuložené zmeny. Naozaj odísť?"))return;dirty=false;location.href=location.pathname+location.hash};
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 }
@@ -73,7 +74,7 @@ function palette(show){
   let p=$(".ed-pal");
   if(!show){if(p)p.remove();return}
   if(p)return;
-  document.body.insertAdjacentHTML("beforeend",`<div class="ed-pal"><h4>PRIDAŤ BLOK</h4><small>Potiahni na stránku alebo klikni.</small>${Object.keys(NAMES).map(t=>`<button class="ed-pi" draggable="true" data-add="${t}"><span>${ICONS[t]}</span>${NAMES[t]}</button>`).join("")}</div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div class="ed-pal"><h4>PRIDAŤ BLOK</h4><small>Potiahni na stránku alebo klikni.</small>${Object.keys(NAMES).filter(t=>t!=="desc").map(t=>`<button class="ed-pi" draggable="true" data-add="${t}"><span>${ICONS[t]}</span>${NAMES[t]}</button>`).join("")}</div>`);
   p=$(".ed-pal");
   p.addEventListener("dragstart",e=>{const b=e.target.closest("[data-add]");if(!b)return;drag={add:b.dataset.add};e.dataTransfer.setData("text/plain","add");e.dataTransfer.effectAllowed="copy"});
   p.addEventListener("dragend",clearInd);
@@ -82,25 +83,19 @@ function palette(show){
 }
 const newBlock=t=>t==="gallery"?{type:t,images:[]}:t==="imagetext"?{type:t,side:"left"}:{type:t};
 
-function loadBlocks(){const o=(window.LYNX&&LYNX.ovr()[String(pid)])||(window.LYNX&&LYNX.ovr()[pname])||{};blocks=JSON.parse(JSON.stringify(o.blocks||[]));
+function loadBlocks(){const o=(window.LYNX&&LYNX.ovr()[String(pid)])||(window.LYNX&&LYNX.ovr()[pname])||{};blocks=JSON.parse(JSON.stringify(LynxBlocks.withDesc(o.blocks||[])));
   desc=o.description&&window.LynxRTE?LynxRTE.toHtml(o.description):null;descTouched=false}
-function mountDesc(first){
-  const el=document.querySelector(".pp .desc");if(!el)return;
-  if(first)descBase=el.innerHTML;
-  el.contentEditable="true";el.dataset.rich="";el.dataset.ph="Popis produktu… (prázdne = popis z Tebexu)";el.title="Popis produktu – klikni a píš";
-  el.innerHTML=desc!=null?desc:descBase;
-  el.oninput=()=>{desc=el.innerHTML;descTouched=true;setDirty(true)};
-}
+
 
 function render(){
   const w=$("#lbWrap");if(!w)return;
-  w.innerHTML=`<div class="lb ed-canvas" id="edCanvas">${blocks.map((b,i)=>`<div class="lbi ed-b${b.w==="half"?" half":""}" data-i="${i}">
+  w.innerHTML=`<div class="lb ed-canvas" id="edCanvas">${blocks.map((b,i)=>`<div class="lbi ed-b${LynxBlocks.wcls(b)}" data-i="${i}">
     <div class="ed-chrome"><span class="ed-h" draggable="true" title="Chyť a potiahni">⠿⠿</span><span>${NAMES[b.type]||b.type}</span>
-    <button data-w title="Šírka">${b.w==="half"?"⇔ Celá šírka":"⇹ Polovica"}</button>
+    <select data-wsel title="Šírka bloku">${[["","Celá šírka"],["twothird","2/3 šírky"],["half","1/2 šírky"],["third","1/3 šírky"],["quarter","1/4 šírky"]].map(([v,t])=>`<option value="${v}"${(b.w||"")===v?" selected":""}>${t}</option>`).join("")}</select>
     ${b.type==="imagetext"?`<button data-side title="Prehodiť stranu">⇄ Obrázok ${b.side==="right"?"vľavo":"vpravo"}</button>`:""}
     ${b.type==="image"&&b.caption===undefined?`<button data-cap>+ Popisok</button>`:""}
-    <button class="ed-del" data-del title="Zmazať">✕</button></div>
-    ${LynxBlocks.one(b,true)}</div>`).join("")}</div>
+    ${b.type==="desc"?"":`<button class="ed-del" data-del title="Zmazať">✕</button>`}</div>
+    ${LynxBlocks.one(b,true,{desc:desc!=null?desc:descBase})}</div>`).join("")}</div>
     <div class="ed-end" id="edEnd">${blocks.length?"Sem pretiahni blok, aby bol na konci":"Stránka je prázdna – pretiahni sem blok z panela „Pridať blok“"}</div>`;
 }
 
@@ -110,17 +105,18 @@ const blob=f=>{const u=URL.createObjectURL(f);pending.set(u,f);return u};
 function bind(){
   const w=$("#lbWrap");if(!w||w.dataset.bound)return;w.dataset.bound="1";
   w.addEventListener("input",e=>{const t=e.target,el=t.closest(".ed-b");if(!el)return;const b=blocks[el.dataset.i];
-    if(t.dataset.rich!==undefined){b.html=LynxRTE.empty(t.innerHTML)?"":t.innerHTML;b.text=t.innerText.trim()}
+    if(t.dataset.desc!==undefined){desc=t.innerHTML;descTouched=true}
+    else if(t.dataset.rich!==undefined){b.html=LynxRTE.empty(t.innerHTML)?"":t.innerHTML;b.text=t.innerText.trim()}
     else if(t.dataset.f)b[t.dataset.f]=t.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").replace(/\s+$/,"");
     if(t.dataset.url!==undefined)b.url=t.value;
     setDirty(true)});
-  w.addEventListener("change",e=>{if(e.target.dataset.url!==undefined){render()}});
+  w.addEventListener("change",e=>{const t=e.target;if(t.dataset.url!==undefined){render()}
+    if(t.dataset.wsel!==undefined){const el=t.closest(".ed-b");blocks[el.dataset.i].w=t.value;render();setDirty(true)}});
   w.addEventListener("paste",e=>{if(!e.target.closest("[contenteditable]"))return;e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
   w.addEventListener("keydown",e=>{const t=e.target;if(t.matches("h2[contenteditable],.bq[contenteditable],figcaption[contenteditable]")&&e.key==="Enter"){e.preventDefault();t.blur()}});
   w.addEventListener("click",async e=>{const el=e.target.closest(".ed-b");if(!el)return;const i=+el.dataset.i,b=blocks[i];
-    const t=e.target.closest("[data-img],[data-gadd],[data-gdel],[data-w],[data-side],[data-del],[data-cap]");if(!t)return;
+    const t=e.target.closest("[data-img],[data-gadd],[data-gdel],[data-side],[data-del],[data-cap]");if(!t)return;
     if(t.dataset.del!==undefined){blocks.splice(i,1)}
-    else if(t.dataset.w!==undefined){b.w=b.w==="half"?"":"half"}
     else if(t.dataset.side!==undefined){b.side=b.side==="right"?"left":"right"}
     else if(t.dataset.cap!==undefined){b.caption=""}
     else if(t.dataset.gdel!==undefined){b.images.splice(+t.dataset.gdel,1)}
@@ -159,7 +155,7 @@ function doDrop(t){
   if(t.end){blocks.push(item)}
   else{
     let idx=blocks.indexOf(ref);
-    if(t.pos==="left"||t.pos==="right"){item.w="half";ref.w="half";blocks.splice(t.pos==="left"?idx:idx+1,0,item)}
+    if(t.pos==="left"||t.pos==="right"){const rw=ref.w&&ref.w!=="full"?ref.w:"half";ref.w=rw;item.w=rw;blocks.splice(t.pos==="left"?idx:idx+1,0,item)}
     else blocks.splice(t.pos==="before"?idx:idx+1,0,item);
   }
   render();setDirty(true);
@@ -202,9 +198,8 @@ window.LynxEditor={
   mount(p){
     bar();
     if(!token){status("Na úpravy sa najprv prihlás v admine (admin.html).","err");return}
-    const first=pid!==p.id;
-    if(first){if(dirty&&!confirm("Máš neuložené zmeny. Zahodiť ich?"))return;pid=p.id;pname=p.name;loadBlocks();setDirty(false);status("Klikni do textu a píš. Bloky ťahaj za ⠿⠿, vedľa seba ich dáš potiahnutím k ľavému alebo pravému okraju bloku.")}
-    palette(true);rteBar();render();bind();mountDesc(first);
+    if(pid!==p.id){descBase=p._tebexDesc!=null?p._tebexDesc:(p.description||"");if(dirty&&!confirm("Máš neuložené zmeny. Zahodiť ich?"))return;pid=p.id;pname=p.name;loadBlocks();setDirty(false);status("Klikni do textu a píš. Bloky ťahaj za ⠿⠿, vedľa seba ich dáš potiahnutím k ľavému alebo pravému okraju bloku.")}
+    palette(true);rteBar();render();bind();
   },
   idle(){bar();palette(false);pid=null;status(token?"Otvor produkt, ktorého stránku chceš upraviť.":"Na úpravy sa najprv prihlás v admine (admin.html).",token?"":"err")}
 };
@@ -212,7 +207,7 @@ window.LynxEditor={
 const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src+"?v="+Date.now();s.onload=s.onerror=r;document.head.appendChild(s)});
 (async()=>{
   if(!window.LynxRTE)await load("rte.js");
-  if(!(window.LynxBlocks&&LynxBlocks.v>=2))await load("blocks.js");
+  if(!(window.LynxBlocks&&LynxBlocks.v>=3))await load("blocks.js");
   if(token&&window.LYNX){try{const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(r.ok){const j=await r.json(),d=JSON.parse(b64dec(j.content)),o=LYNX.ovr();Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,d)}}catch(e){}}
   if(window.LYNX)LYNX.rerender();
 })();
