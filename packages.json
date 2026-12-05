@@ -147,6 +147,25 @@
       }
     ]
   },
+  "6869304": {
+    "_nazov": "Poses with Cinema Props",
+    "image": "",
+    "gallery": [],
+    "description": "<p style=\"text-align:center\"></p><h3><p style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214);font-family:Orbitron;font-size:17px;font-weight:normal\">What you get<br><br></span></p></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span> <span style=\"color:rgb(246, 238, 254)\">4 poses with props</span><br></p><p></p>",
+    "title": "",
+    "ratio": "1/1",
+    "fit": "",
+    "box": "",
+    "split": 59,
+    "tiles": "",
+    "video": "https://youtu.be/Fj9NXQlTyVw",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/91cafa0d46cd88e78cb5de6f9e876b1499ced73f.jpg",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "6881062": {
     "_nazov": "Bundle v1",
     "image": "",
@@ -196,11 +215,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Poses with Cinema Props": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "[ESCROWED] K9/CIV Rottweiler Puppy (Chop puppy)": {
     "image": "",
     "gallery": [],
