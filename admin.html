@@ -134,6 +134,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
           <div><label for="e-ratio">Formát náhľadu hlavnej fotky <span class="help">(po kliknutí sa ukáže celá)</span></label><select id="e-ratio" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Pôvodný (celá fotka)</option><option value="1/1">1:1 štvorec</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9 široký</option><option value="3/4">3:4 na výšku</option></select></div>
           <div><label for="e-fit">Fotky vedľa hlavnej</label><select id="e-fit" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Orezať, aby lícovali</option><option value="contain">Ukázať celé (neorezávať)</option></select></div>
           <div><label for="e-box">Box s názvom a cenou</label><select id="e-box" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Vedľa fotiek</option><option value="below">Pod fotkami (fotky na celú šírku)</option></select></div>
+          <div><label for="e-tiles">Počet fotiek hore</label><select id="e-tiles" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">3 – hlavná + 2 vedľa nej</option><option value="2">2 – hlavná + 1 vedľa nej</option></select></div>
           <div><label for="e-split">Šírka hlavnej fotky: <b id="e-split-v">66 %</b> <span class="help">(zvyšok majú fotky vedľa nej)</span></label><input type="range" id="e-split" min="30" max="85" step="1" value="66" style="width:100%"></div>
           <div><label for="e-video">YouTube video <span class="help">(odkaz – na webe bude tlačidlo ▶ Video)</span></label><input type="text" id="e-video" placeholder="https://www.youtube.com/watch?v=…"></div>
         </div>
@@ -222,12 +223,12 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,photos.map(p=>p.url||"new").join(",")].join("|");
+const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,photos.map(p=>p.url||"new").join(",")].join("|");
 let pageDirty=false,collectWait=null;
 const frame=()=>$("#pageFrame").contentWindow;
-const fields=()=>{const urls=photos.map(p=>p.preview||p.url);const sp=+$("#e-split").value;return{title:$("#e-title").value.trim(),image:urls[0]||"",gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,video:$("#e-video").value.trim(),thumb:thumb?(thumb.preview||thumb.url):""}};
+const fields=()=>{const urls=photos.map(p=>p.preview||p.url);const sp=+$("#e-split").value;return{title:$("#e-title").value.trim(),image:urls[0]||"",gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?(thumb.preview||thumb.url):""}};
 function preview(){if(!cur)return;$("#e-split-v").textContent=$("#e-split").value+" %";try{frame().postMessage({type:"lynx-preview",id:cur.id,data:fields()},location.origin)}catch(e){}}
-["e-title","e-ratio","e-fit","e-box","e-split","e-video"].forEach(id=>$("#"+id).addEventListener("input",preview));
+["e-title","e-ratio","e-fit","e-box","e-split","e-tiles","e-video"].forEach(id=>$("#"+id).addEventListener("input",preview));
 $("#pageFrame").addEventListener("load",()=>{setTimeout(preview,300);setTimeout(preview,2500)});
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;
   if(e.data.type==="lynx-dirty")pageDirty=!!e.data.v;
@@ -244,7 +245,7 @@ function renderList(){
 function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};thumb=o.thumb?{url:o.thumb}:null;pasteTo="photos";
   $("#ed-name").textContent=cur.name;
-  $("#e-split").value=o.split||66;$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
+  $("#e-split").value=o.split||66;$("#e-tiles").value=o.tiles||"";$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   pageDirty=false;$("#pageFrame").src="./?edit&embed&v="+Date.now()+"#package-"+cur.id;document.body.classList.add("wide");
@@ -310,7 +311,7 @@ $("#saveP").onclick=async()=>{
     const page=await collectPage();
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);const sp=+$("#e-split").value;
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
     if(!page.skip)entry.blocks=page.blocks;
     if(page.description!==undefined)entry.description=page.description;
     if(!urls.length)entry.image="";
