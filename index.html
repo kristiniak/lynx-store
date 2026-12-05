@@ -83,6 +83,13 @@ a{color:var(--cyan)}
 .pp-mosaic.n1 .pm-main img{max-height:700px;width:auto;max-width:100%}
 .pp-mosaic .pm-main.fix{display:block}.pm-main.fix img{position:absolute;inset:0;height:100%;max-height:none;object-fit:cover}
 .pm-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pp-mosaic.contain .pm-s img{object-fit:contain}
+.pp-top{margin-top:clamp(16px,2vw,24px)}
+.pp-top .pp-mosaic .pm-main img{max-height:620px;width:auto;max-width:100%}
+.pp-strip{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 clamp(20px,3vw,32px)}
+.pp-strip button{all:unset;cursor:zoom-in;width:84px;height:64px;border-radius:10px;border:2px solid var(--line);background:#07030d;overflow:hidden;display:grid;place-items:center}
+.pp-strip button:hover{border-color:var(--cyan)}
+.pp-strip img{max-width:100%;max-height:100%;object-fit:contain}
 .pp-mosaic button:hover img{transform:scale(1.03)}
 .pp-mosaic .pm-s.tall{grid-row:1/3}
 .pm-all{position:absolute;right:12px;bottom:12px;font:700 14px Rajdhani,sans-serif;letter-spacing:.08em;padding:9px 14px;border:1px solid var(--cyan);background:#07030de6;color:var(--ink);border-radius:8px;pointer-events:none}
@@ -353,7 +360,7 @@ function setData(data){
 let OVR={};
 const applyOvr=data=>{const toP=t=>String(t).split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
   data.forEach(c=>(c.packages||[]).forEach(p=>{const o=OVR[String(p.id)]||OVR[p.name];if(!o)return;
-    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);p._tebexDesc=p.description;if(o.ratio)p._ratio=o.ratio;if(o.video)p._video=o.video;if(o.description)p.description=/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
+    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);p._tebexDesc=p.description;if(o.ratio)p._ratio=o.ratio;if(o.fit)p._fit=o.fit;if(o.box)p._box=o.box;if(o.video)p._video=o.video;if(o.description)p.description=/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
 async function loadOvr(){try{const r=await fetch("packages.json",{cache:"no-store"});if(r.ok)OVR=await r.json()}catch(e){}}
 const contentReady=loadContent();
 async function load(){
@@ -420,14 +427,16 @@ const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#shade").classList
 function view(id){location.hash="package-"+id}
 function showProduct(id){
   let p=pk.find(x=>x.id==id);
-  if(!p&&EDIT&&OVR[String(id)]){const o=OVR[String(id)];p={id:Number(id),name:o._nazov||"Unreleased item",_cat:"Not released yet",_sub:"",total_price:0,base_price:0,currency:"EUR",image:o.image||"",_gallery:(o.gallery||[]).filter(Boolean),description:o.description?(/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:String(o.description).split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join("")):"",_blocks:o.blocks||[],_tebexDesc:"",_ratio:o.ratio||"",_video:o.video||""};if(o.title)p.name=o.title}
+  if(!p&&EDIT&&OVR[String(id)]){const o=OVR[String(id)];p={id:Number(id),name:o._nazov||"Unreleased item",_cat:"Not released yet",_sub:"",total_price:0,base_price:0,currency:"EUR",image:o.image||"",_gallery:(o.gallery||[]).filter(Boolean),description:o.description?(/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:String(o.description).split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join("")):"",_blocks:o.blocks||[],_tebexDesc:"",_ratio:o.ratio||"",_fit:o.fit||"",_box:o.box||"",_video:o.video||""};if(o.title)p.name=o.title}
   if(!p){$("#ppBody").innerHTML=`<p class="empty">${pk.length?"This item isn't available.":"Loading…"}</p>`;return}
   document.title=dn(p)+" · LYNX STORE";
   const imgs=[p.image,...(p._gallery||[])].filter(Boolean);
   const R={"1/1":"1/1","4/3":"4/3","3/2":"3/2","16/9":"16/9","3/4":"3/4"}[p._ratio],ytid=(String(p._video||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
   GAL=imgs;const n=imgs.length,all=n>3?`<span class="pm-all">ALL PHOTOS (${n})</span>`:"";
-  const mosaic=n?`<div class="pp-mosaic n${Math.min(n,3)}${R?" fix":""}"><button class="pm-main${R?" fix":""}" data-lb="0"${R?` style="aspect-ratio:${R}"`:""} aria-label="Photo 1"><img src="${esc(imgs[0])}" alt="">${n>1?`<span class="pm-all">ALL PHOTOS (${n})</span>`:""}</button>${n>1?`<button class="pm-s${n===2?" tall":""}" data-lb="1" aria-label="Photo 2"><img src="${esc(imgs[1])}" alt="">${n===2?"":""}</button>`:""}${n>2?`<button class="pm-s" data-lb="2" aria-label="Photo 3"><img src="${esc(imgs[2])}" alt="">${all}</button>`:""}</div>`:`<div class="pp-ph"><img src="assets/lynx-mask.png" alt=""></div>`;
-  $("#ppBody").innerHTML=`<div class="pp"><div class="pp-left">${mosaic}<div class="pp-body" id="lbWrap">${window.LynxBlocks?LynxBlocks.render(p._blocks,{desc:clean(p.description)}):`<div class="desc">${clean(p.description)}</div>`}</div></div>
+  const strip=n>3?`<div class="pp-strip">${imgs.map((u,i)=>`<button data-lb="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:"";
+  const mosaic=n?`<div class="pp-mosaic n${Math.min(n,3)}${R?" fix":""}${p._fit==="contain"?" contain":""}"><button class="pm-main${R?" fix":""}" data-lb="0"${R?` style="aspect-ratio:${R}"`:""} aria-label="Photo 1"><img src="${esc(imgs[0])}" alt="">${n>1?`<span class="pm-all">ALL PHOTOS (${n})</span>`:""}</button>${n>1?`<button class="pm-s${n===2?" tall":""}" data-lb="1" aria-label="Photo 2"><img src="${esc(imgs[1])}" alt="">${n===2?"":""}</button>`:""}${n>2?`<button class="pm-s" data-lb="2" aria-label="Photo 3"><img src="${esc(imgs[2])}" alt="">${all}</button>`:""}</div>${strip}`:`<div class="pp-ph"><img src="assets/lynx-mask.png" alt=""></div>`;
+  const below=p._box==="below";
+  $("#ppBody").innerHTML=`${below?`<div class="pp-top">${mosaic}</div>`:""}<div class="pp"><div class="pp-left">${below?"":mosaic}<div class="pp-body" id="lbWrap">${window.LynxBlocks?LynxBlocks.render(p._blocks,{desc:clean(p.description)}):`<div class="desc">${clean(p.description)}</div>`}</div></div>
   <div class="pp-aside"><aside class="pp-side"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h1>${esc(dn(p))}</h1>
   <span class="price">${Number(p.base_price)>Number(p.total_price)?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span>
   <button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button>

@@ -125,8 +125,10 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <label>Fotky <span class="help">(prvá je hlavná, šípkami meníš poradie)</span></label>
         <div class="photos" id="photos"></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px">
-          <div><label for="e-ratio">Formát hlavnej fotky na webe</label><select id="e-ratio" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Pôvodný (celá fotka)</option><option value="1/1">1:1 štvorec</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9 široký</option><option value="3/4">3:4 na výšku</option></select></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+          <div><label for="e-ratio">Formát náhľadu hlavnej fotky <span class="help">(po kliknutí sa ukáže celá)</span></label><select id="e-ratio" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Pôvodný (celá fotka)</option><option value="1/1">1:1 štvorec</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9 široký</option><option value="3/4">3:4 na výšku</option></select></div>
+          <div><label for="e-fit">Fotky vedľa hlavnej</label><select id="e-fit" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Orezať, aby lícovali</option><option value="contain">Ukázať celé (neorezávať)</option></select></div>
+          <div><label for="e-box">Box s názvom a cenou</label><select id="e-box" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Vedľa fotiek</option><option value="below">Pod fotkami (fotky na celú šírku)</option></select></div>
           <div><label for="e-video">YouTube video <span class="help">(odkaz – na webe bude tlačidlo ▶ Video)</span></label><input type="text" id="e-video" placeholder="https://www.youtube.com/watch?v=…"></div>
         </div>
         <label for="e-desc">Popis <span class="help">(prázdne = popis z Tebexu)</span></label>
@@ -218,7 +220,8 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-$("#visual").addEventListener("click",e=>{if($("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
+const snap=()=>[$("#e-title").value,$("#e-desc").innerHTML,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value].join("|");
+$("#visual").addEventListener("click",e=>{if(snap()!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
 const allP=()=>[...pkgs,...pend];
 function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
 function renderList(){
@@ -229,8 +232,8 @@ function renderList(){
 function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
   $("#ed-name").textContent=cur.name;
-  $("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
-  edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value;
+  $("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
+  edSnap=snap();
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
@@ -239,7 +242,7 @@ function openEd(id){
 }
 function renderPhotos(){
   $("#photos").innerHTML=photos.map((p,i)=>`<div class="ph${i?"":" main"}"><img src="${esc(p.preview||p.url)}" alt="">${i?"":'<div class="lbl">HLAVNÁ</div>'}<div class="bar"><button data-mv="${i}" data-d="-1" aria-label="Doľava">◀</button><button data-del="${i}">Zmazať</button><button data-mv="${i}" data-d="1" aria-label="Doprava">▶</button></div></div>`).join("")
-    +`<div class="drop" id="drop">+ Pridať fotky<br><small>klikni alebo pretiahni</small></div>`;
+    +`<div class="drop" id="drop">+ Pridať fotky<br><small>klikni, pretiahni alebo Ctrl+V</small></div>`;
 }
 $("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop");if(!b)return;
   if(b.id==="drop")return $("#file").click();
@@ -249,6 +252,7 @@ $("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop
 const addFiles=files=>{[...files].filter(f=>f.type.startsWith("image/")).forEach(f=>photos.push({file:f,preview:URL.createObjectURL(f)}));renderPhotos()};
 $("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 $("#photos").addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("paste",e=>{if($("#editor").hidden)return;const fs=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;if(e.target.closest&&e.target.closest("#e-desc"))e.preventDefault();addFiles(fs);msg("Vložená fotka zo schránky ✔ Nezabudni Uložiť.","ok")});
 $("#photos").addEventListener("drop",e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
 
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
@@ -274,15 +278,17 @@ $("#saveP").onclick=async()=>{
       await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,video:$("#e-video").value.trim()};
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,video:$("#e-video").value.trim()};
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
-    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=$("#e-title").value+"|"+$("#e-desc").innerHTML+"|"+$("#e-ratio").value+"|"+$("#e-video").value;
+    msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=snap();
   }catch(e){msg(e.message,"err")}
   btn.disabled=false;
 };
 $("#resetP").onclick=async()=>{
-  if(!cur)return;$("#resetP").disabled=true;
+  if(!cur)return;
+  if(!confirm("Naozaj vrátiť „"+cur.name+"“ na Tebex?\n\nZmažú sa vlastné fotky, popis, názov, formát a video z webu (stránka produktu s blokmi ostane).\nTento krok sa nedá vrátiť."))return;
+  $("#resetP").disabled=true;
   try{await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];delete d[String(cur.id)];if((prev.blocks||[]).length)d[String(cur.id)]={_nazov:cur.name,blocks:prev.blocks}},"Produkt vrátený na Tebex: "+cur.name);msg("Vrátené na údaje z Tebexu ✔","ok");openEd(cur.id);renderList()}catch(e){msg(e.message,"err")}
   $("#resetP").disabled=false;
 };

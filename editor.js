@@ -62,7 +62,7 @@ function bar(){
   document.body.insertAdjacentHTML("beforeend",`<div class="ed-bar"><b>✎ REŽIM ÚPRAV</b><span class="ed-st" id="edSt"></span>
     <button id="edUndo" disabled>Zahodiť zmeny</button><button class="save" id="edSave" disabled>Uložiť</button><button id="edExit">Ukončiť úpravy</button></div>`);
   $("#edSave").onclick=save;
-  $("#edUndo").onclick=()=>{if(!dirty)return;loadBlocks();render();setDirty(false);status("Zmeny zahodené.")};
+  $("#edUndo").onclick=()=>{if(!dirty||!confirm("Naozaj zahodiť všetky neuložené zmeny?"))return;loadBlocks();render();setDirty(false);status("Zmeny zahodené.")};
   $("#edExit").onclick=()=>{if(dirty&&!confirm("Máš neuložené zmeny. Naozaj odísť?"))return;dirty=false;location.href=location.pathname+location.hash};
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 }
@@ -77,7 +77,7 @@ function palette(show){
   let p=$(".ed-pal");
   if(!show){if(p)p.remove();return}
   if(p)return;
-  document.body.insertAdjacentHTML("beforeend",`<div class="ed-pal"><h4>PRIDAŤ BLOK</h4><small>Potiahni na stránku alebo klikni.</small>${Object.keys(NAMES).filter(t=>t!=="desc").map(t=>`<button class="ed-pi" draggable="true" data-add="${t}"><span>${ICONS[t]}</span>${NAMES[t]}</button>`).join("")}</div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div class="ed-pal"><h4>PRIDAŤ BLOK</h4><small>Potiahni na stránku alebo klikni. Fotku vložíš aj cez Ctrl+V.</small>${Object.keys(NAMES).filter(t=>t!=="desc").map(t=>`<button class="ed-pi" draggable="true" data-add="${t}"><span>${ICONS[t]}</span>${NAMES[t]}</button>`).join("")}</div>`);
   p=$(".ed-pal");
   p.addEventListener("dragstart",e=>{const b=e.target.closest("[data-add]");if(!b)return;drag={add:b.dataset.add};e.dataTransfer.setData("text/plain","add");e.dataTransfer.effectAllowed="copy"});
   p.addEventListener("dragend",clearInd);
@@ -103,6 +103,16 @@ function render(){
     <div class="ed-end" id="edEnd">${blocks.length?"Sem pretiahni blok, aby bol na konci":"Stránka je prázdna – pretiahni sem blok z panela „Pridať blok“"}</div>`;
 }
 
+let selB=-1;
+// Ctrl+V obrázka: do vybraného obrázkového bloku, inak nový blok Obrázok na koniec
+function pasteImg(e){
+  const fs=[...((e.clipboardData||{}).files||[])].filter(f=>f.type.startsWith("image/"));if(!fs.length||!pid)return false;
+  e.preventDefault();const b=blocks[selB];
+  if(b&&b.type==="gallery")fs.forEach(f=>(b.images=b.images||[]).push(blob(f)));
+  else if(b&&(b.type==="image"||b.type==="imagetext")&&!b.src)b.src=blob(fs[0]);
+  else fs.forEach(f=>blocks.push({type:"image",src:blob(f)}));
+  render();setDirty(true);status("Fotka vložená zo schránky – nezabudni Uložiť.");return true}
+document.addEventListener("paste",e=>{if(!document.body.classList.contains("editing")||(e.target.closest&&e.target.closest("[contenteditable],input,textarea")))return;pasteImg(e)});
 function pick(multi){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=multi;i.onchange=()=>res([...i.files].filter(f=>f.type.startsWith("image/")));i.click()})}
 const blob=f=>{const u=URL.createObjectURL(f);pending.set(u,f);return u};
 
@@ -117,7 +127,8 @@ function bind(){
   w.addEventListener("change",e=>{const t=e.target;if(t.dataset.url!==undefined){render()}
     if(t.dataset.rsel!==undefined){const el=t.closest(".ed-b");const bb=blocks[el.dataset.i];if(t.value)bb.ratio=t.value;else delete bb.ratio;render();setDirty(true)}
     if(t.dataset.wsel!==undefined){const el=t.closest(".ed-b");blocks[el.dataset.i].w=t.value;render();setDirty(true)}});
-  w.addEventListener("paste",e=>{if(!e.target.closest("[contenteditable]"))return;e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
+  w.addEventListener("pointerdown",e=>{const el=e.target.closest(".ed-b");if(el)selB=+el.dataset.i},true);
+  w.addEventListener("paste",e=>{if(!e.target.closest("[contenteditable]"))return;if(pasteImg(e))return;e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
   w.addEventListener("keydown",e=>{const t=e.target;if(t.matches("h2[contenteditable],.bq[contenteditable],figcaption[contenteditable]")&&e.key==="Enter"){e.preventDefault();t.blur()}});
   w.addEventListener("click",async e=>{const el=e.target.closest(".ed-b");if(!el)return;const i=+el.dataset.i,b=blocks[i];
     const t=e.target.closest("[data-img],[data-gadd],[data-gdel],[data-side],[data-del],[data-cap]");if(!t)return;
