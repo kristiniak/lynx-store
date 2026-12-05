@@ -1,4 +1,26 @@
 {
+  "6669334": {
+    "_nazov": "Game Room",
+    "image": "assets/packages/game-room-1796442327278.jpg",
+    "gallery": [
+      "assets/packages/game-room-1796442329267.jpg",
+      "assets/packages/game-room-1796442331009.jpg"
+    ],
+    "description": "<p style=\"text-align:center\"></p><h3 style=\"text-align:center\"><span style=\"font-family:Orbitron\"><span style=\"color:rgb(255, 43, 214)\">What you get<br><br></span></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> The set includes 19 props</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 2 variances of game room (boy &amp; girl)</span></p><p></p><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Glowing PCs and neon signs</span></div>",
+    "title": "",
+    "ratio": "",
+    "fit": "contain",
+    "box": "below",
+    "split": 75,
+    "tiles": "",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/9b15494c5365d181cd1814c7737e995b396a4460.png",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "6680824": {
     "_nazov": "Christmas Set",
     "image": "assets/packages/christmas-set-1796440725011.jpg",
@@ -113,11 +135,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Game Room": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Bundle v1": {
     "image": "",
     "gallery": [],
