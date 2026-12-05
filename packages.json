@@ -105,6 +105,25 @@
     "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/74ff75586d57b3b8dd4515504e664008fc26c6a1.gif",
     "split": 63
   },
+  "6881062": {
+    "_nazov": "Bundle v1",
+    "image": "",
+    "gallery": [],
+    "description": "<p></p><h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Rajdhani\">Acces to the multiple furniture packs - 173 items total.</span></span></h3><p style=\"text-align:center\"><br></p><p style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\">Include:</span></p><p style=\"text-align:center\"><a href=\"https://lynxstore.tebex.io/package/6669334\" target=\"_blank\" rel=\"noopener\">Game Room</a><a href=\"https://lynxstore.tebex.io/package/6669334\" target=\"_blank\" rel=\"noopener\"></a></p><p style=\"text-align:center\"><a href=\"https://lynxstore.tebex.io/package/6680824\" target=\"_blank\" rel=\"noopener\">Christmas Set</a><a href=\"https://lynxstore.tebex.io/package/6680824\" target=\"_blank\" rel=\"noopener\"></a></p><p style=\"text-align:center\"><a href=\"https://lynxstore.tebex.io/package/6722491\" target=\"_blank\" rel=\"noopener\">Kitchen Set</a><a href=\"https://lynxstore.tebex.io/package/6722491\" target=\"_blank\" rel=\"noopener\"></a></p><p style=\"text-align:center\"><a href=\"https://lynxstore.tebex.io/package/6727284\" target=\"_blank\" rel=\"noopener\">Outdoor Set</a><a href=\"https://lynxstore.tebex.io/package/6727284\" target=\"_blank\" rel=\"noopener\"></a></p><p style=\"text-align:center\"><a href=\"https://lynxstore.tebex.io/package/6865060\" target=\"_blank\" rel=\"noopener\"></a><a href=\"https://lynxstore.tebex.io/package/6865060\" target=\"_blank\" rel=\"noopener\">Pets Set</a></p><p></p>",
+    "title": "",
+    "ratio": "1/1",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "7855562": {
     "_nazov": "Christmas props",
     "title": "Christmas props",
@@ -135,11 +154,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Bundle v1": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Cinema Props": {
     "image": "",
     "gallery": [],
