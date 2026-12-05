@@ -52,6 +52,9 @@ body.editing{padding-bottom:90px}
 
 let pid=null,pname="",blocks=[],dirty=false,drag=null,saving=false,desc=null,descTouched=false,descBase="";
 const pending=new Map(); // blob url -> File
+const preview=new Map(); // nahraná cesta -> blob url (kým GitHub Pages nezverejní súbor)
+const pv=u=>preview.get(u)||u;
+const disp=b=>{const c={...b};if(c.src)c.src=pv(c.src);if(c.images)c.images=c.images.map(pv);return c};
 
 function bar(){
   if($(".ed-bar"))return;
@@ -93,9 +96,10 @@ function render(){
     <div class="ed-chrome"><span class="ed-h" draggable="true" title="Chyť a potiahni">⠿⠿</span><span>${NAMES[b.type]||b.type}</span>
     <select data-wsel title="Šírka bloku">${[["","Celá šírka"],["twothird","2/3 šírky"],["half","1/2 šírky"],["third","1/3 šírky"],["quarter","1/4 šírky"]].map(([v,t])=>`<option value="${v}"${(b.w||"")===v?" selected":""}>${t}</option>`).join("")}</select>
     ${b.type==="imagetext"?`<button data-side title="Prehodiť stranu">⇄ Obrázok ${b.side==="right"?"vľavo":"vpravo"}</button>`:""}
+    ${/^(image|imagetext|gallery)$/.test(b.type)?`<select data-rsel title="Formát fotky – rovnaký formát = rovnako vysoké fotky">${[["","Formát: pôvodný"],["1/1","1:1"],["4/3","4:3"],["3/2","3:2"],["16/9","16:9"],["3/4","3:4"]].map(([v,t])=>`<option value="${v}"${(b.ratio||"")===v?" selected":""}>${t}</option>`).join("")}</select>`:""}
     ${b.type==="image"&&b.caption===undefined?`<button data-cap>+ Popisok</button>`:""}
     ${b.type==="desc"?"":`<button class="ed-del" data-del title="Zmazať">✕</button>`}</div>
-    ${LynxBlocks.one(b,true,{desc:desc!=null?desc:descBase})}</div>`).join("")}</div>
+    ${LynxBlocks.one(disp(b),true,{desc:desc!=null?desc:descBase})}</div>`).join("")}</div>
     <div class="ed-end" id="edEnd">${blocks.length?"Sem pretiahni blok, aby bol na konci":"Stránka je prázdna – pretiahni sem blok z panela „Pridať blok“"}</div>`;
 }
 
@@ -111,6 +115,7 @@ function bind(){
     if(t.dataset.url!==undefined)b.url=t.value;
     setDirty(true)});
   w.addEventListener("change",e=>{const t=e.target;if(t.dataset.url!==undefined){render()}
+    if(t.dataset.rsel!==undefined){const el=t.closest(".ed-b");const bb=blocks[el.dataset.i];if(t.value)bb.ratio=t.value;else delete bb.ratio;render();setDirty(true)}
     if(t.dataset.wsel!==undefined){const el=t.closest(".ed-b");blocks[el.dataset.i].w=t.value;render();setDirty(true)}});
   w.addEventListener("paste",e=>{if(!e.target.closest("[contenteditable]"))return;e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
   w.addEventListener("keydown",e=>{const t=e.target;if(t.matches("h2[contenteditable],.bq[contenteditable],figcaption[contenteditable]")&&e.key==="Enter"){e.preventDefault();t.blur()}});
@@ -176,7 +181,7 @@ async function fileB64(file){
   const g=c.getContext("2d");g.fillStyle="#07030d";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
   return{b64:c.toDataURL("image/jpeg",.88).split(",")[1],ext:"jpg"};
 }
-async function up(u){if(!String(u).startsWith("blob:"))return u;const f=pending.get(u);if(!f)return"";status("Nahrávam obrázky…");const{b64,ext}=await fileB64(f);const path=`assets/packages/${slug(pname)}-${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`;await putFile(path,b64,null,"Fotka: "+pname);return path}
+async function up(u){if(!String(u).startsWith("blob:"))return u;const f=pending.get(u);if(!f)return"";status("Nahrávam obrázky…");const{b64,ext}=await fileB64(f);const path=`assets/packages/${slug(pname)}-${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`;await putFile(path,b64,null,"Fotka: "+pname);preview.set(path,u);return path}
 async function save(){
   if(saving)return;saving=true;$("#edSave").disabled=true;
   try{
@@ -207,7 +212,7 @@ window.LynxEditor={
 const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src+"?v="+Date.now();s.onload=s.onerror=r;document.head.appendChild(s)});
 (async()=>{
   if(!window.LynxRTE)await load("rte.js");
-  if(!(window.LynxBlocks&&LynxBlocks.v>=3))await load("blocks.js");
+  if(!(window.LynxBlocks&&LynxBlocks.v>=4))await load("blocks.js");
   if(token&&window.LYNX){try{const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(r.ok){const j=await r.json(),d=JSON.parse(b64dec(j.content)),o=LYNX.ovr();Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,d)}}catch(e){}}
   if(window.LYNX)LYNX.rerender();
 })();

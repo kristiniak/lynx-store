@@ -74,24 +74,40 @@ a{color:var(--cyan)}
 .tags span{border:1px solid var(--line);border-radius:20px;padding:2px 14px;color:var(--cyan);font-weight:600}
 </style>
 <style>
-.pp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);grid-template-areas:"gal side" "body side";gap:clamp(20px,3vw,40px);align-items:start;margin-top:20px}
-.pp-gal{grid-area:gal;min-width:0}.pp-body{grid-area:body;min-width:0}.pp-body .lb{margin-top:0}
-.pp-side{grid-area:side;position:sticky;top:90px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
-@media(max-width:800px){.pp{grid-template-columns:1fr;grid-template-areas:"gal" "side" "body"}.pp-side{position:static}}
-.pp .thumb{position:relative;border-radius:18px;border:2px solid var(--line);cursor:default;aspect-ratio:16/10;overflow:hidden}
-.pp .thumb.fill img:not(.ph){object-fit:cover}
-.pp .thumb:not(.fill){aspect-ratio:auto;display:block;background:#07030d}
-.pp .thumb:not(.fill) img:not(.ph){display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
-.pp .thumb:not(.fill) img.ph{display:block;margin:60px auto}
-.vbtn{position:absolute;left:14px;bottom:14px;font:700 16px Rajdhani,sans-serif;padding:10px 18px;border-radius:12px;border:2px solid var(--pink);background:#07030dd9;color:var(--ink);cursor:pointer;box-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd699}
-.vbtn:hover{background:#ff2bd633}
+.pp-mosaic{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:8px;margin-top:20px;border-radius:18px;overflow:hidden}
+.pp-mosaic.n1{grid-template-columns:1fr;grid-template-rows:auto}
+.pp-mosaic button{all:unset;cursor:zoom-in;position:relative;overflow:hidden;background:#07030d;display:block}
+.pp-mosaic .pm-main{grid-row:1/3;min-height:260px;display:grid;place-items:center}
+.pp-mosaic.n1 .pm-main{grid-row:auto}
+.pm-main img{display:block;width:100%;height:auto;max-height:640px;object-fit:contain;margin:auto}
+.pp-mosaic .pm-main.fix{display:block}.pm-main.fix img{position:absolute;inset:0;height:100%;max-height:none;object-fit:cover}
+.pm-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pp-mosaic button:hover img{transform:scale(1.03)}
+.pp-mosaic .pm-s.tall{grid-row:1/3}
+.pm-all{position:absolute;right:12px;bottom:12px;font:700 14px Rajdhani,sans-serif;letter-spacing:.08em;padding:9px 14px;border:1px solid var(--cyan);background:#07030de6;color:var(--ink);border-radius:8px;pointer-events:none}
+.pm-main .pm-all{display:none}
+.pp-ph{display:grid;place-items:center;min-height:300px;background:radial-gradient(circle at 50% 60%,#2a0c3a,#07030d);border-radius:18px;margin-top:20px}
+.pp-ph img{width:min(260px,46%);mix-blend-mode:screen;opacity:.75}
+.pp{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:clamp(24px,3vw,36px)}
+.pp-body{min-width:0}.pp-body .lb{margin-top:0}
+.pp-side{position:sticky;top:90px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:12px}
+.pp-side h1{font-size:clamp(26px,3vw,38px);color:var(--ink);margin:2px 0 0}
+.pp-side .price{font-size:28px;display:block;margin:0 0 6px}
+.pp-side .btn{width:100%;justify-content:center;text-align:center}
+.sbtn{width:100%;min-height:48px;font:700 16px Rajdhani,sans-serif;letter-spacing:.06em;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.sbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.sbtn.vid{border-color:var(--pink);box-shadow:0 0 6px #ff2bd666}
+@media(max-width:800px){.pp{grid-template-columns:1fr}.pp-side{position:static;order:-1}.pp-mosaic{grid-template-columns:1fr}.pp-mosaic .pm-main{grid-row:auto}.pm-s{display:none!important}.pm-main .pm-all{display:block}}
 .vmodal{position:fixed;inset:0;z-index:200;background:#000d;display:grid;place-items:center;padding:20px}
 .vmodal>div{position:relative;width:min(1100px,100%);aspect-ratio:16/9;border:2px solid var(--cyan);border-radius:16px;overflow:hidden;box-shadow:0 0 24px #22d3ff88}
 .vmodal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vmodal button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid var(--cyan);background:#07030d;color:#fff;font-size:20px;cursor:pointer;z-index:2}
-.gal{flex-wrap:wrap}
-.pp h1{font-size:clamp(28px,4vw,44px);color:var(--ink);margin:6px 0 14px}
-.pp .price{font-size:28px;display:block;margin:6px 0 18px}
+.lbx{position:fixed;inset:0;z-index:210;background:#000e;display:grid;place-items:center}
+.lbx img{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:10px}
+.lbx button{position:absolute;width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);background:#07030dcc;color:#fff;font-size:22px;cursor:pointer}
+.lbx .x{top:16px;right:16px}.lbx .pv{left:16px;top:50%;transform:translateY(-50%)}.lbx .nx{right:16px;top:50%;transform:translateY(-50%)}
+.lbx .cnt{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:var(--mute);font:600 16px Rajdhani,sans-serif}
+.pp-body .lb figure img{cursor:zoom-in}
 .pp .desc{font-size:17px;line-height:1.6;margin-top:20px}
 .gal{display:flex;gap:10px;margin-top:12px;overflow-x:auto}
 .gal button{flex:none;width:88px;height:60px;border-radius:10px;border:2px solid var(--line);background:#07030d;padding:0;cursor:pointer;overflow:hidden}
@@ -245,8 +261,8 @@ footer img{width:34px;mix-blend-mode:screen;vertical-align:middle;margin-inline-
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="rte.js?v=3"></script>
-<script src="blocks.js?v=3"></script>
+<script src="rte.js?v=4"></script>
+<script src="blocks.js?v=4"></script>
 <script>
 {
 /* ================= CONFIG — edit only this part =================
@@ -405,12 +421,14 @@ function showProduct(id){
   document.title=dn(p)+" · LYNX STORE";
   const imgs=[p.image,...(p._gallery||[])].filter(Boolean);
   const R={"1/1":"1/1","4/3":"4/3","3/2":"3/2","16/9":"16/9","3/4":"3/4"}[p._ratio],ytid=(String(p._video||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
-  $("#ppBody").innerHTML=`<div class="pp"><div class="pp-gal"><div class="thumb${R?" fill":""}"${R?` style="aspect-ratio:${R}"`:""}>${imgs.length?`<img id="ppMain" src="${esc(imgs[0])}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}${ytid?`<button class="vbtn" data-yt="${ytid}">▶ Video</button>`:""}</div>
-  ${imgs.length>1?`<div class="gal">${imgs.map((u,i)=>`<button data-g="${esc(u)}" aria-label="Image ${i+1}"${i?"":' aria-current="true"'}><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
-  <div class="pp-side"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h1>${esc(dn(p))}</h1>
+  GAL=imgs;const n=imgs.length,all=n>3?`<span class="pm-all">ALL PHOTOS (${n})</span>`:"";
+  const mosaic=n?`<div class="pp-mosaic n${Math.min(n,3)}"><button class="pm-main${R?" fix":""}" data-lb="0"${R?` style="aspect-ratio:${R}"`:""} aria-label="Photo 1"><img src="${esc(imgs[0])}" alt="">${n>1?`<span class="pm-all">ALL PHOTOS (${n})</span>`:""}</button>${n>1?`<button class="pm-s${n===2?" tall":""}" data-lb="1" aria-label="Photo 2"><img src="${esc(imgs[1])}" alt="">${n===2?"":""}</button>`:""}${n>2?`<button class="pm-s" data-lb="2" aria-label="Photo 3"><img src="${esc(imgs[2])}" alt="">${all}</button>`:""}</div>`:`<div class="pp-ph"><img src="assets/lynx-mask.png" alt=""></div>`;
+  $("#ppBody").innerHTML=`${mosaic}<div class="pp"><div class="pp-body" id="lbWrap">${window.LynxBlocks?LynxBlocks.render(p._blocks,{desc:clean(p.description)}):`<div class="desc">${clean(p.description)}</div>`}</div>
+  <aside class="pp-side"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h1>${esc(dn(p))}</h1>
   <span class="price">${Number(p.base_price)>Number(p.total_price)?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span>
   <button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button>
-  </div><div class="pp-body" id="lbWrap">${window.LynxBlocks?LynxBlocks.render(p._blocks,{desc:clean(p.description)}):`<div class="desc">${clean(p.description)}</div>`}</div></div>`;
+  ${ytid?`<button class="sbtn vid" data-yt="${ytid}">▶ WATCH VIDEO</button>`:""}
+  <button class="sbtn" data-share>SHARE</button></aside></div>`;
   if(window.LynxEditor)LynxEditor.mount(p);
 }
 function route(){
@@ -453,10 +471,21 @@ function advent(){
   cycle();
 })();
 
+let GAL=[];
+function lightbox(list,i){if(!list.length)return;let k=i;const m=document.createElement("div");m.className="lbx";
+  const show=()=>{m.innerHTML=`<img src="${esc(list[k])}" alt="">${list.length>1?`<button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button><span class="cnt">${k+1} / ${list.length}</span>`:""}<button class="x" aria-label="Close">✕</button>`};
+  const go=d=>{k=(k+d+list.length)%list.length;show()};
+  const key=e=>{if(e.key==="Escape")close();if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)};
+  const close=()=>{m.remove();document.removeEventListener("keydown",key)};
+  m.onclick=e=>{if(e.target.closest(".pv"))go(-1);else if(e.target.closest(".nx"))go(1);else if(e.target===m||e.target.closest(".x"))close()};
+  document.addEventListener("keydown",key);show();document.body.appendChild(m)}
+document.addEventListener("click",e=>{if(EDIT)return;const im=e.target.closest(".pp-body .lb img");if(!im)return;const l=[...document.querySelectorAll(".pp-body .lb img")];lightbox(l.map(x=>x.getAttribute("src")),l.indexOf(im))});
 document.addEventListener("click",e=>{if(openDD&&!e.target.closest(".dd")){openDD=null;render()}});
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
-  if(t.dataset.yt){const m=document.createElement("div");m.className="vmodal";m.innerHTML=`<div><button aria-label="Zavrieť">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${t.dataset.yt}?autoplay=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;m.onclick=e=>{if(e.target===m||e.target.closest("button"))m.remove()};document.body.appendChild(m)}
+  if(t.dataset.lb!==undefined){lightbox(GAL,+t.dataset.lb)}
+  else if(t.dataset.share!==undefined){const u=location.href.replace(/[?&]edit\b/,"");(navigator.share?navigator.share({title:document.title,url:u}):navigator.clipboard.writeText(u).then(()=>{t.textContent="LINK COPIED ✔";setTimeout(()=>t.textContent="SHARE",1800)})).catch(()=>{})}
+  else if(t.dataset.yt){const m=document.createElement("div");m.className="vmodal";m.innerHTML=`<div><button aria-label="Zavrieť">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${t.dataset.yt}?autoplay=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;m.onclick=e=>{if(e.target===m||e.target.closest("button"))m.remove()};document.body.appendChild(m)}
   else if(t.dataset.g){$("#ppMain").src=t.dataset.g;document.querySelectorAll(".gal button").forEach(b=>b===t?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))}
   else if(t.dataset.c){const n=t.dataset.c;if(t.hasAttribute("aria-expanded")){openDD=openDD===n?null:n}else{openDD=null;cat=n;sub=""}render()}
   else if(t.dataset.s!==undefined){if(openDD)cat=openDD;sub=t.dataset.s;openDD=null;render()}
