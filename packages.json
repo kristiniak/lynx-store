@@ -126,6 +126,27 @@
       }
     ]
   },
+  "6869300": {
+    "_nazov": "Female Pose - Lying",
+    "image": "assets/packages/female-pose-lying-1796442897161.jpg",
+    "gallery": [
+      "assets/packages/female-pose-lying-1796442899101.jpg"
+    ],
+    "description": "",
+    "title": "",
+    "ratio": "",
+    "fit": "",
+    "box": "below",
+    "split": 73,
+    "tiles": "",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/2d0edea79c035c1e52115c381a1f02e3c9dddfde.jpg",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "6881062": {
     "_nazov": "Bundle v1",
     "image": "",
@@ -175,11 +196,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Female Pose - Lying": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Poses with Cinema Props": {
     "image": "",
     "gallery": [],
