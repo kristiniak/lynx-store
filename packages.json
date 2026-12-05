@@ -1,4 +1,15 @@
 {
+  "6727284": {
+    "_nazov": "Outdoor Set",
+    "image": "assets/packages/outdoor-set-1796437433497.jpg",
+    "gallery": [
+      "assets/packages/outdoor-set-1796437435855.jpg"
+    ],
+    "description": "",
+    "title": "",
+    "ratio": "",
+    "video": ""
+  },
   "6865060": {
     "_nazov": "Pets Set",
     "blocks": [
@@ -49,11 +60,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Outdoor Set": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Kitchen": {
     "image": "",
     "gallery": [],
