@@ -338,7 +338,7 @@ function render(){
   const list=pk.filter(p=>(cat==="All"||(cat===SEASON?(sub?p._seas.includes(sub):p._seas.length):(p._cat===cat&&(!sub||p._sub===sub))))&&(!q||dn(p).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(p=>{
     const disc=Number(p.base_price)>Number(p.total_price);
-    return `<article class="card"><button class="thumb" data-v="${p.id}" aria-label="Details ${esc(dn(p))}">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</button>
+    return `<article class="card"><button class="thumb" data-v="${p.id}" aria-label="Details ${esc(dn(p))}">${(p._thumb||p.image)?`<img src="${esc(p._thumb||p.image)}" alt="" loading="lazy">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</button>
     <div class="b"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h3>${esc(dn(p))}</h3>
     <div class="row"><span class="price">${disc?`<s>${money(p.base_price,p.currency)}</s>`:""}${money(p.total_price,p.currency)}</span><button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button></div></div></article>`}).join("")
     :`<div class="empty">No items match.</div>`;
@@ -360,7 +360,7 @@ function setData(data){
 let OVR={};
 const applyOvr=data=>{const toP=t=>String(t).split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
   data.forEach(c=>(c.packages||[]).forEach(p=>{const o=OVR[String(p.id)]||OVR[p.name];if(!o)return;
-    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);p._tebexDesc=p.description;if(o.ratio)p._ratio=o.ratio;if(o.fit)p._fit=o.fit;if(o.box)p._box=o.box;if(o.video)p._video=o.video;if(o.description)p.description=/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
+    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);p._tebexDesc=p.description;if(o.thumb)p._thumb=o.thumb;if(o.ratio)p._ratio=o.ratio;if(o.fit)p._fit=o.fit;if(o.box)p._box=o.box;if(o.video)p._video=o.video;if(o.description)p.description=/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
 async function loadOvr(){try{const r=await fetch("packages.json",{cache:"no-store"});if(r.ok)OVR=await r.json()}catch(e){}}
 const contentReady=loadContent();
 async function load(){
@@ -454,7 +454,7 @@ function route(){
 }
 function oldView(id){
   const p=pk.find(x=>x.id==id);if(!p)return;
-  $("#mbox").innerHTML=`<div class="thumb">${p.image?`<img src="${esc(p.image)}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</div>
+  $("#mbox").innerHTML=`<div class="thumb">${(p._thumb||p.image)?`<img src="${esc(p._thumb||p.image)}" alt="">`:`<img class="ph" src="assets/lynx-mask.png" alt="">`}</div>
   <div class="mb"><span class="cat">${esc(p._cat)}${p._sub?" · "+esc(p._sub):""}</span><h3 style="font-size:22px">${esc(dn(p))}</h3><div class="desc">${clean(p.description)}</div>
   <div class="row"><span class="price">${money(p.total_price,p.currency)}</span><span style="display:flex;gap:8px"><button class="btn c" data-close>Close</button><button class="btn" data-a="${p.id}">${Number(p.total_price)?"Add to cart":"Get free"}</button></span></div></div>`;
   $("#modal").classList.add("on");$("#shade").classList.add("on");
@@ -466,7 +466,7 @@ function advent(){
   const DAYS=[6,13,14,15,16,17,18,19,20,21,22,23,24];
   $("#adv").innerHTML=DAYS.map(day=>{const nick=day===6,o=day<=d,p=o&&advPk.find(x=>x._day===day),now=o&&day===d;
     const free=p&&!Number(p.total_price);
-    const bg=p&&p.image?` style="background-image:url('${esc(p.image)}')"`:"";
+    const bg=p&&(p._thumb||p.image)?` style="background-image:url('${esc(p._thumb||p.image)}')"`:"";
     return `<button class="door${nick?" nick":""}${o?" open":""}${now?" today":""}${bg?" has":""}"${bg} data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?": "+esc(advTitle(p)):o?" coming soon":" locked"}">${p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`:""}<span class="n">${day}</span>${nick?'<small style="color:var(--pink)">St. Nicholas</small>':""}${p?`<small>${esc(advTitle(p))}</small>`:o?"<small>Coming soon</small>":""}</button>`}).join("");
   const tp=DAYS.includes(d)&&advPk.find(x=>x._day===d),c=$("#advCta");
   if(c){c.textContent=tp?"Open today's door":"Advent calendar";c.href=tp?"#package-"+tp.id:"#advent"}

@@ -122,7 +122,10 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <h2 id="ed-name" style="margin-top:16px"></h2>
         <label for="e-title">Iný názov na webe <span class="help" id="e-title-h">(nepovinné – nechaj prázdne)</span></label>
         <input type="text" id="e-title">
-        <label>Fotky <span class="help">(prvá je hlavná, šípkami meníš poradie)</span></label>
+        <label>Náhľad v obchode <span class="help">(fotka na kartičke v zozname produktov – nemusí byť medzi fotkami nižšie)</span></label>
+        <div class="photos" id="thumbBox"></div>
+        <input type="file" id="tfile" accept="image/*" hidden>
+        <label>Fotky na stránke produktu <span class="help">(prvá je hlavná, šípkami meníš poradie; po kliknutí sa otvoria celé)</span></label>
         <div class="photos" id="photos"></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
@@ -220,7 +223,7 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-const snap=()=>[$("#e-title").value,$("#e-desc").innerHTML,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value].join("|");
+const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-desc").innerHTML,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value].join("|");
 $("#visual").addEventListener("click",e=>{if(snap()!==edSnap||photos.some(p=>p.file)){e.preventDefault();msg("Najprv klikni Uložiť – až potom sa zmeny ukážu v úprave stránky.","err")}});
 const allP=()=>[...pkgs,...pend];
 function calcPend(){pend=Object.entries(ovr).filter(([k])=>/^\d+$/.test(k)&&!pkgs.some(p=>String(p.id)===k)).map(([k,v])=>({id:+k,name:v._nazov||"Produkt "+k,_cat:"⏳ Ešte nevydaný",image:"",description:""}))}
@@ -230,7 +233,7 @@ function renderList(){
     return `<button class="pcard" data-id="${p.id}"><div class="im">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:""}</div><div class="t"><small>${esc(p._cat)}</small><div>${esc(o.title||p.name)}</div>${(o.image||o.description||(o.gallery||[]).length||o.title||(o.blocks||[]).length)?'<span class="ed">✎ upravené</span>':""}</div></button>`}).join(""):`<p class="help">Žiadne produkty.</p>`;
 }
 function openEd(id){
-  cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
+  cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};thumb=o.thumb?{url:o.thumb}:null;pasteTo="photos";
   $("#ed-name").textContent=cur.name;
   $("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
   edSnap=snap();
@@ -238,8 +241,25 @@ function openEd(id){
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   $("#visual").href="./?edit#package-"+cur.id;
+  renderThumb();
   renderPhotos();$("#products").hidden=true;$("#editor").hidden=false;window.scrollTo(0,0);
 }
+let thumb=null,pasteTo="photos";
+function renderThumb(){
+  const src=thumb&&(thumb.preview||thumb.url);
+  $("#thumbBox").innerHTML=(src?`<div class="ph main"><img src="${esc(src)}" alt=""><div class="lbl">NÁHĽAD</div><div class="bar"><button data-tdel>Zmazať</button></div></div>`:"")
+    +`<div class="drop" id="tdrop">${src?"Zmeniť náhľad":"+ Vybrať náhľad"}<br><small>klikni, pretiahni alebo Ctrl+V${src?"":"<br>(prázdne = hlavná fotka)"}</small></div>`
+    +(cur&&cur.image&&(!thumb||thumb.url!==cur.image)?`<div class="drop" id="tteb"><img src="${esc(cur.image)}" alt="" style="width:70px;height:70px;object-fit:contain;border-radius:8px"><small>Použiť fotku z Tebexu</small></div>`:"");
+}
+const setThumb=f=>{if(f&&f.type.startsWith("image/")){thumb={file:f,preview:URL.createObjectURL(f)};renderThumb()}};
+$("#thumbBox").addEventListener("click",e=>{pasteTo="thumb";
+  if(e.target.closest("[data-tdel]")){thumb=null;renderThumb()}
+  else if(e.target.closest("#tdrop"))$("#tfile").click();
+  else if(e.target.closest("#tteb")){thumb={url:cur.image};renderThumb()}});
+$("#tfile").onchange=e=>{setThumb(e.target.files[0]);e.target.value=""};
+$("#thumbBox").addEventListener("dragover",e=>e.preventDefault());
+$("#thumbBox").addEventListener("drop",e=>{e.preventDefault();setThumb(e.dataTransfer.files[0])});
+$("#photos").addEventListener("pointerdown",()=>pasteTo="photos");
 function renderPhotos(){
   $("#photos").innerHTML=photos.map((p,i)=>`<div class="ph${i?"":" main"}"><img src="${esc(p.preview||p.url)}" alt="">${i?"":'<div class="lbl">HLAVNÁ</div>'}<div class="bar"><button data-mv="${i}" data-d="-1" aria-label="Doľava">◀</button><button data-del="${i}">Zmazať</button><button data-mv="${i}" data-d="1" aria-label="Doprava">▶</button></div></div>`).join("")
     +`<div class="drop" id="drop">+ Pridať fotky<br><small>klikni, pretiahni alebo Ctrl+V</small></div>`;
@@ -252,7 +272,7 @@ $("#photos").addEventListener("click",e=>{const b=e.target.closest("button,#drop
 const addFiles=files=>{[...files].filter(f=>f.type.startsWith("image/")).forEach(f=>photos.push({file:f,preview:URL.createObjectURL(f)}));renderPhotos()};
 $("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 $("#photos").addEventListener("dragover",e=>e.preventDefault());
-document.addEventListener("paste",e=>{if($("#editor").hidden)return;const fs=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;if(e.target.closest&&e.target.closest("#e-desc"))e.preventDefault();addFiles(fs);msg("Vložená fotka zo schránky ✔ Nezabudni Uložiť.","ok")});
+document.addEventListener("paste",e=>{if($("#editor").hidden)return;const fs=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;if(e.target.closest&&e.target.closest("#e-desc"))e.preventDefault();if(pasteTo==="thumb"){e.preventDefault();setThumb(fs[0]);return msg("Náhľad vložený zo schránky ✔ Nezabudni Uložiť.","ok")}addFiles(fs);msg("Vložená fotka zo schránky ✔ Nezabudni Uložiť.","ok")});
 $("#photos").addEventListener("drop",e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
 
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
@@ -276,9 +296,10 @@ $("#saveP").onclick=async()=>{
     for(const p of photos){if(!p.file)continue;n++;msg(`Nahrávam fotku ${n}…`);
       const {b64,ext}=await fileB64(p.file);const path=`assets/packages/${slug(cur.name)}-${Date.now()}.${ext}`;
       await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
+    if(thumb&&thumb.file){msg("Nahrávam náhľad…");const {b64,ext}=await fileB64(thumb.file);const path=`assets/packages/${slug(cur.name)}-nahlad-${Date.now()}.${ext}`;await putFile(path,b64,null,"Náhľad: "+cur.name);thumb.url=path;delete thumb.file}
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,video:$("#e-video").value.trim()};
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
     msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();edSnap=snap();
