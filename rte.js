@@ -37,9 +37,29 @@ function fontsToSpans(root){
     while(f.firstChild)s.appendChild(f.firstChild);f.replaceWith(s);out.push(s)});
   if(out.length){const r=document.createRange();r.setStart(out[0],0);const l=out[out.length-1];r.setEnd(l,l.childNodes.length);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
 }
-function done(){if(!area)return;fontsToSpans(area);area.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener"});
+const BLK=/^(P|DIV|H2|H3|H4|BLOCKQUOTE|UL|OL|TABLE|HR)$/;
+// text priamo v editore zabaľ do odsekov, aby zarovnanie a formát sedeli na odsek (nie na celý editor)
+function ensureBlocks(a){
+  let p=null;[...a.childNodes].forEach(n=>{
+    if(n.nodeType===1&&BLK.test(n.tagName)){p=null;return}
+    if(n.nodeType===3&&!n.textContent.trim()&&!p){n.remove();return}
+    if(n.nodeType===1&&n.tagName==="BR"&&p){p.appendChild(n);p=null;return}
+    if(!p){p=document.createElement("p");a.insertBefore(p,n)}p.appendChild(n)});
+}
+function fixAlign(a){
+  a.querySelectorAll("[align]").forEach(n=>{n.style.textAlign=n.getAttribute("align");n.removeAttribute("align")});
+  if(a.style.textAlign){const t=a.style.textAlign;a.style.textAlign="";ensureBlocks(a);[...a.children].forEach(c=>c.style.textAlign=t)}
+}
+// nový riadok začne bez farby/veľkosti/písma z riadku nad ním
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;const a=e.target.closest&&e.target.closest("[data-rich]");if(!a)return;
+  setTimeout(()=>{const s=getSelection();if(!s.rangeCount)return;let n=s.anchorNode;n=n&&(n.nodeType===1?n:n.parentElement);const b=n&&n.closest("p,div,h2,h3,h4,blockquote,li");
+    if(!b||!a.contains(b)||b===a||b.textContent.replace(/\u200b/g,"").trim())return;
+    b.innerHTML="<br>";["color","font-size","font-family","font-weight","font-style","text-decoration"].forEach(p=>b.style.removeProperty(p));if(!b.getAttribute("style"))b.removeAttribute("style");
+    const r=document.createRange();r.setStart(b,0);r.collapse(true);s.removeAllRanges();s.addRange(r);a.dispatchEvent(new Event("input",{bubbles:true}))},0)});
+function done(){if(!area)return;fontsToSpans(area);fixAlign(area);area.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener"});
   const s=getSelection();if(s.rangeCount)range=s.getRangeAt(0).cloneRange();area.dispatchEvent(new Event("input",{bubbles:true}))}
-function cmd(c,v){if(!restore())return;document.execCommand("styleWithCSS",false,false);document.execCommand("defaultParagraphSeparator",false,"p");document.execCommand(c,false,v);done()}
+function cmd(c,v){if(/^justify/.test(c)&&area){const hadText=[...area.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()||n.nodeType===1&&!BLK.test(n.tagName)&&n.tagName!=="BR");if(hadText){ensureBlocks(area);range=null;const s=getSelection();if(s.rangeCount&&area.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange();if(!range){const r=document.createRange();r.selectNodeContents(area);range=r}}}
+  if(!restore())return;document.execCommand("styleWithCSS",false,false);document.execCommand("defaultParagraphSeparator",false,"p");document.execCommand(c,false,v);done()}
 
 function size(px){if(!restore()||!px)return;document.execCommand("styleWithCSS",false,false);document.execCommand("fontSize",false,"7");
   area.querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute("size");f.dataset.px=px;f.querySelectorAll("span,font").forEach(x=>{x.style&&(x.style.fontSize="");x.removeAttribute&&x.removeAttribute("size")})});done()}
@@ -88,6 +108,7 @@ const ALLOWED=/^(P|BR|B|STRONG|I|EM|U|S|STRIKE|SPAN|DIV|H2|H3|H4|BLOCKQUOTE|UL|O
 function clean(html){
   const d=new DOMParser().parseFromString(`<div>${String(html||"")}</div>`,"text/html"),root=d.body.firstChild;
   root.querySelectorAll("font").forEach(f=>{const s=d.createElement("span");if(f.color)s.style.color=f.color;if(f.face)s.style.fontFamily=f.face;while(f.firstChild)s.appendChild(f.firstChild);f.replaceWith(s)});
+  root.querySelectorAll("[align]").forEach(n=>{n.style.textAlign=n.getAttribute("align");n.removeAttribute("align")});
   [...root.querySelectorAll("*")].reverse().forEach(n=>{
     if(!ALLOWED.test(n.tagName)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META)$/.test(n.tagName))n.remove();else n.replaceWith(...n.childNodes);return}
     [...n.attributes].forEach(a=>{const k=a.name.toLowerCase();

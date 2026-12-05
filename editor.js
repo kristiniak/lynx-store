@@ -4,6 +4,8 @@ const OWNER="kristiniak",REPO="lynx-store",BRANCH="main",LS="lynx_admin";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EMBED=new URLSearchParams(location.search).has("embed")&&window.parent!==window;
+// v náhľade v admine sa nedá odísť z produktu (inak by sa neuložené zmeny stratili)
+if(EMBED)document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href],[data-v],.back");if(!a||a.closest("[contenteditable]"))return;e.preventDefault();e.stopPropagation()},true);
 const toParent=m=>{if(EMBED)try{parent.postMessage(m,location.origin)}catch(e){}};
 const token=(()=>{try{return localStorage.getItem(LS)||sessionStorage.getItem(LS)}catch(e){return null}})();
 const NAMES={desc:"Popis produktu",heading:"Nadpis",text:"Text",quote:"Zvýraznený text",image:"Obrázok",imagetext:"Obrázok s textom",gallery:"Galéria",video:"YouTube video"};
@@ -238,7 +240,7 @@ window.LynxEditor={
 const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src+"?v="+Date.now();s.onload=s.onerror=r;document.head.appendChild(s)});
 (async()=>{
   if(!window.LynxRTE)await load("rte.js");
-  if(!(window.LynxBlocks&&LynxBlocks.v>=5))await load("blocks.js");
+  if(!(window.LynxBlocks&&LynxBlocks.v>=6))await load("blocks.js");
   if(token&&window.LYNX){try{const r=await gh(`contents/packages.json?ref=${BRANCH}&t=${Date.now()}`);if(r.ok){const j=await r.json(),d=JSON.parse(b64dec(j.content)),o=LYNX.ovr();Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,d)}}catch(e){}}
   if(window.LYNX)LYNX.rerender();
 })();

@@ -8,7 +8,7 @@
 .lb .desc-b{color:var(--mute,#b6a3c9);font-size:17px;line-height:1.65}
 .lb .desc-b p{margin:0 0 12px}
 .lb h2.bh{font:800 clamp(24px,3.2vw,34px)/1.1 Orbitron,sans-serif;color:var(--pink,#ff2bd6);text-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd699;margin:0}
-.lb .bt{color:var(--mute,#b6a3c9);font-size:18px;line-height:1.65;max-width:760px}
+.lb .bt{color:var(--mute,#b6a3c9);font-size:18px;line-height:1.65}
 .lb .bt p{margin:0 0 12px}
 .lb figure{margin:0}
 .lb img{display:block;width:100%;height:auto;border-radius:16px;border:2px solid var(--line,#2a1238);background:#07030d}
@@ -25,7 +25,8 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const paras=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
   const rich=b=>b.html&&window.LynxRTE?LynxRTE.clean(b.html):null;
-  const body=(b,ed)=>{const r=rich(b);if(r!=null)return r;return ed?esc(b.text||"").replace(/\n/g,"<br>"):paras(b.text)};
+  const wrapP=r=>!r||/^\s*<(p|div|h2|h3|h4|ul|ol|table|blockquote)\b/i.test(r)?r:`<p>${r}</p>`;
+  const body=(b,ed)=>{const r=rich(b);if(r!=null)return wrapP(r);return paras(b.text)};
   const RT={"1/1":1,"4/3":1,"3/2":1,"16/9":1,"3/4":1,"16/10":1};
   const rs=b=>RT[b.ratio]?` style="aspect-ratio:${b.ratio}"`:"";
   const yt=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m&&m[1]};
@@ -35,7 +36,7 @@
     const im=(src,attr)=>src?`<img src="${esc(src)}" alt="" loading="lazy"${attr||""}${rs(b)}>`:(ed?`<div class="ed-noimg"${attr||""}>Klikni a vyber obrázok</div>`:"");
     const show=v=>ed||v;
     switch(b.type){
-      case "desc":return ed?`<div class="desc-b" contenteditable="true" data-rich data-desc data-ph="Popis produktu… (prázdne = popis z Tebexu)">${(ctx&&ctx.desc)||""}</div>`:(ctx&&ctx.desc?`<div class="desc-b">${ctx.desc}</div>`:"");
+      case "desc":return ed?`<div class="desc-b" contenteditable="true" data-rich data-desc data-ph="Popis produktu… (prázdne = popis z Tebexu)">${wrapP((ctx&&ctx.desc)||"")}</div>`:(ctx&&ctx.desc?`<div class="desc-b">${ctx.desc}</div>`:"");
       case "heading":return show(b.text)?`<h2 class="bh"${ce("text","Nadpis")}>${esc(b.text||"")}</h2>`:"";
       case "text":return show(b.text||b.html)?`<div class="bt"${ce("text","Sem napíš text…")}${ed?" data-rich":""}>${body(b,ed)}</div>`:"";
       case "quote":return show(b.text)?`<div class="bq"${ce("text","Zvýraznený text")}>${esc(b.text||"")}</div>`:"";
@@ -51,7 +52,7 @@
   const item=(b,inner)=>inner?`<div class="lbi${wcls(b)}">${inner}</div>`:"";
   const withDesc=list=>{list=Array.isArray(list)?list:[];return list.some(b=>b.type==="desc")?list:[{type:"desc"},...list]};
   window.LynxBlocks={
-    v:5,one,wcls,withDesc,
+    v:6,one,wcls,withDesc,
     render:(list,ctx)=>{const l=withDesc(list).map(b=>item(b,one(b,false,ctx))).join("");return l?`<div class="lb">${l}</div>`:""}
   };
 })();
