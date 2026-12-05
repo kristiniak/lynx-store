@@ -2,13 +2,16 @@
   "6727284": {
     "_nazov": "Outdoor Set",
     "title": "",
-    "image": "",
-    "gallery": [],
+    "image": "assets/packages/outdoor-set-1796438020255.jpg",
+    "gallery": [
+      "assets/packages/outdoor-set-1796438022396.jpg"
+    ],
     "description": "",
     "ratio": "",
-    "fit": "",
-    "box": "",
-    "video": ""
+    "fit": "contain",
+    "box": "below",
+    "video": "",
+    "thumb": ""
   },
   "6865060": {
     "_nazov": "Pets Set",
