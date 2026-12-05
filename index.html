@@ -232,6 +232,7 @@ footer img{width:34px;mix-blend-mode:screen;vertical-align:middle;margin-inline-
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="rte.js"></script>
 <script src="blocks.js"></script>
 <script>
 {
@@ -319,7 +320,7 @@ function setData(data){
 let OVR={};
 const applyOvr=data=>{const toP=t=>String(t).split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
   data.forEach(c=>(c.packages||[]).forEach(p=>{const o=OVR[String(p.id)]||OVR[p.name];if(!o)return;
-    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);if(o.description)p.description=toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
+    if(o.image)p.image=o.image;if(Array.isArray(o.gallery))p._gallery=o.gallery.filter(Boolean);if(o.description)p.description=/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:toP(o.description);if(Array.isArray(o.blocks))p._blocks=o.blocks;if(o.title)p.name=(p.name.match(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i)||[""])[0]+o.title}));return data};
 async function loadOvr(){try{const r=await fetch("packages.json",{cache:"no-store"});if(r.ok)OVR=await r.json()}catch(e){}}
 const contentReady=loadContent();
 async function load(){
@@ -386,7 +387,7 @@ const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#shade").classList
 function view(id){location.hash="package-"+id}
 function showProduct(id){
   let p=pk.find(x=>x.id==id);
-  if(!p&&EDIT&&OVR[String(id)]){const o=OVR[String(id)];p={id:Number(id),name:o._nazov||"Unreleased item",_cat:"Not released yet",_sub:"",total_price:0,base_price:0,currency:"EUR",image:o.image||"",_gallery:(o.gallery||[]).filter(Boolean),description:o.description?String(o.description).split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join(""):"",_blocks:o.blocks||[]};if(o.title)p.name=o.title}
+  if(!p&&EDIT&&OVR[String(id)]){const o=OVR[String(id)];p={id:Number(id),name:o._nazov||"Unreleased item",_cat:"Not released yet",_sub:"",total_price:0,base_price:0,currency:"EUR",image:o.image||"",_gallery:(o.gallery||[]).filter(Boolean),description:o.description?(/<\/?(p|br|b|strong|i|em|u|span|div|h2|h3|ul|ol|a|table)\b/i.test(o.description)?o.description:String(o.description).split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join("")):"",_blocks:o.blocks||[]};if(o.title)p.name=o.title}
   if(!p){$("#ppBody").innerHTML=`<p class="empty">${pk.length?"This item isn't available.":"Loading…"}</p>`;return}
   document.title=dn(p)+" · LYNX STORE";
   const imgs=[p.image,...(p._gallery||[])].filter(Boolean);

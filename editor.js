@@ -45,6 +45,8 @@ body.editing{padding-bottom:90px}
 .ed-end{margin-top:26px;padding:22px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
 .ed-end.over{border-color:var(--pink);color:var(--ink)}
 .ed-b.dragging{opacity:.35}
+.ed-rte{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:95;max-width:calc(100vw - 20px);box-shadow:0 0 18px #22d3ff55;display:none}
+.ed-rte.on{display:flex}
 </style>`);
 
 let pid=null,pname="",blocks=[],dirty=false,drag=null,saving=false;
@@ -63,6 +65,10 @@ function bar(){
 function status(t,cls=""){const s=$("#edSt");if(s){s.textContent=t;s.className="ed-st "+cls}}
 function setDirty(v){dirty=v;$("#edSave").disabled=!v||saving;$("#edUndo").disabled=!v;if(v)status("Neuložené zmeny")}
 
+function rteBar(){
+  if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();t.classList.add("ed-rte");document.body.appendChild(t);
+  document.addEventListener("focusin",e=>{if(e.target.closest("[data-rich]"))t.classList.add("on");else if(!e.target.closest(".ed-rte"))t.classList.remove("on")});
+}
 function palette(show){
   let p=$(".ed-pal");
   if(!show){if(p)p.remove();return}
@@ -96,7 +102,8 @@ const blob=f=>{const u=URL.createObjectURL(f);pending.set(u,f);return u};
 function bind(){
   const w=$("#lbWrap");if(!w||w.dataset.bound)return;w.dataset.bound="1";
   w.addEventListener("input",e=>{const t=e.target,el=t.closest(".ed-b");if(!el)return;const b=blocks[el.dataset.i];
-    if(t.dataset.f)b[t.dataset.f]=t.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").replace(/\s+$/,"");
+    if(t.dataset.rich!==undefined){b.html=LynxRTE.empty(t.innerHTML)?"":t.innerHTML;b.text=t.innerText.trim()}
+    else if(t.dataset.f)b[t.dataset.f]=t.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").replace(/\s+$/,"");
     if(t.dataset.url!==undefined)b.url=t.value;
     setDirty(true)});
   w.addEventListener("change",e=>{if(e.target.dataset.url!==undefined){render()}});
@@ -187,7 +194,7 @@ window.LynxEditor={
     bar();
     if(!token){status("Na úpravy sa najprv prihlás v admine (admin.html).","err");return}
     if(pid!==p.id){if(dirty&&!confirm("Máš neuložené zmeny. Zahodiť ich?"))return;pid=p.id;pname=p.name;loadBlocks();setDirty(false);status("Klikni do textu a píš. Bloky ťahaj za ⠿⠿, vedľa seba ich dáš potiahnutím k ľavému alebo pravému okraju bloku.")}
-    palette(true);render();bind();
+    palette(true);rteBar();render();bind();
   },
   idle(){bar();palette(false);pid=null;status(token?"Otvor produkt, ktorého stránku chceš upraviť.":"Na úpravy sa najprv prihlás v admine (admin.html).",token?"":"err")}
 };

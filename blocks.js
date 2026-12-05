@@ -21,6 +21,8 @@
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const paras=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("");
+  const rich=b=>b.html&&window.LynxRTE?LynxRTE.clean(b.html):null;
+  const body=(b,ed)=>{const r=rich(b);if(r!=null)return r;return ed?esc(b.text||"").replace(/\n/g,"<br>"):paras(b.text)};
   const yt=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m&&m[1]};
   /* ed = edit mode: adds editable hooks and empty placeholders */
   function one(b,ed){
@@ -29,10 +31,10 @@
     const show=v=>ed||v;
     switch(b.type){
       case "heading":return show(b.text)?`<h2 class="bh"${ce("text","Nadpis")}>${esc(b.text||"")}</h2>`:"";
-      case "text":return show(b.text)?`<div class="bt"${ce("text","Sem napíš text…")}>${ed?esc(b.text||"").replace(/\n/g,"<br>"):paras(b.text)}</div>`:"";
+      case "text":return show(b.text||b.html)?`<div class="bt"${ce("text","Sem napíš text…")}${ed?" data-rich":""}>${body(b,ed)}</div>`:"";
       case "quote":return show(b.text)?`<div class="bq"${ce("text","Zvýraznený text")}>${esc(b.text||"")}</div>`:"";
       case "image":return show(b.src)?`<figure>${im(b.src,ed?' data-img="src"':"")}${show(b.caption)?`<figcaption${ce("caption","Popisok (nepovinné)")}>${esc(b.caption||"")}</figcaption>`:""}</figure>`:"";
-      case "imagetext":return `<div class="bit ${b.side==="right"?"right":""}"><figure>${im(b.src,ed?' data-img="src"':"")}</figure><div class="bt">${show(b.title)?`<h2 class="bh" style="margin-bottom:12px"${ce("title","Nadpis (nepovinné)")}>${esc(b.title||"")}</h2>`:""}${ed?`<div${ce("text","Text…")}>${esc(b.text||"").replace(/\n/g,"<br>")}</div>`:paras(b.text)}</div></div>`;
+      case "imagetext":return `<div class="bit ${b.side==="right"?"right":""}"><figure>${im(b.src,ed?' data-img="src"':"")}</figure><div class="bt">${show(b.title)?`<h2 class="bh" style="margin-bottom:12px"${ce("title","Nadpis (nepovinné)")}>${esc(b.title||"")}</h2>`:""}${ed?`<div${ce("text","Text…")} data-rich>${body(b,ed)}</div>`:body(b,ed)}</div></div>`;
       case "gallery":{const l=(b.images||[]).filter(Boolean);return show(l.length)?`<div class="bg">${l.map((s,j)=>ed?`<div class="ed-gi"><img src="${esc(s)}" alt=""><button class="ed-x" data-gdel="${j}" title="Odstrániť">✕</button></div>`:`<img src="${esc(s)}" alt="" loading="lazy">`).join("")}${ed?`<button class="ed-noimg" data-gadd>+ Pridať fotky</button>`:""}</div>`:""}
       case "video":{const id=yt(b.url);return show(id)?`${ed?`<input class="ed-url" data-url placeholder="Vlož odkaz na YouTube video" value="${esc(b.url||"")}">`:""}${id?`<div class="bv"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`:""}`:""}
     }

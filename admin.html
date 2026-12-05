@@ -120,13 +120,14 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
       <div class="panel">
         <button class="btn ghost" id="back">← Späť na produkty</button>
         <h2 id="ed-name" style="margin-top:16px"></h2>
-        <label for="e-title">Názov na webe <span class="help">(prázdne = názov z Tebexu)</span></label>
+        <label for="e-title">Iný názov na webe <span class="help" id="e-title-h">(nepovinné – nechaj prázdne)</span></label>
         <input type="text" id="e-title">
         <label>Fotky <span class="help">(prvá je hlavná, šípkami meníš poradie)</span></label>
         <div class="photos" id="photos"></div>
         <input type="file" id="file" accept="image/*" multiple hidden>
-        <label for="e-desc">Popis <span class="help">(prázdny riadok = nový odsek; prázdne = popis z Tebexu)</span></label>
-        <textarea id="e-desc"></textarea>
+        <label for="e-desc">Popis <span class="help">(prázdne = popis z Tebexu)</span></label>
+        <div id="descBar"></div>
+        <div id="e-desc" class="rte-area" contenteditable="true" data-rich data-ph="Popis produktu…" style="margin-top:6px"></div>
         <details class="help"><summary>Popis z Tebexu</summary><div class="tebex" id="tebexDesc"></div></details>
         <h2 style="margin-top:28px">Stránka produktu</h2>
         <p class="help">Stránku produktu skladáš priamo na webe – vidíš ju presne tak, ako ju uvidia zákazníci. Bloky (text, obrázky, video…) ťaháš myšou.</p>
@@ -168,6 +169,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
   </div>
 </div>
 
+<script src="rte.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -222,7 +224,8 @@ function renderList(){
 function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};
   $("#ed-name").textContent=cur.name;
-  $("#e-title").value=o.title||"";$("#e-desc").value=o.description||"";
+  $("#e-title").value=o.title||"";$("#e-title").placeholder=cur.name;$("#e-desc").innerHTML=o.description?LynxRTE.toHtml(o.description):"";
+  $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   $("#tebexDesc").innerHTML=esc(new DOMParser().parseFromString(cur.description||"","text/html").body.textContent||"—");
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   $("#visual").href="./?edit#package-"+cur.id;
@@ -265,7 +268,7 @@ $("#saveP").onclick=async()=>{
       await putFile(path,b64,null,"Fotka: "+cur.name);p.url=path;delete p.file}
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);
-    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:$("#e-desc").value.trim()};
+    const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),description:LynxRTE.empty($("#e-desc").innerHTML)?"":LynxRTE.clean($("#e-desc").innerHTML)};
     if(!urls.length)entry.image="";
     await writeOvr(d=>{const prev=d[String(cur.id)]||d[cur.name]||{};delete d[cur.name];d[String(cur.id)]={_nazov:cur.name,...prev,...entry}},"Úprava produktu: "+cur.name);
     msg("Uložené ✔ Na webe sa zmena ukáže o 1–2 minúty.","ok");renderList();
@@ -344,6 +347,7 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
   $("#products").hidden=b.dataset.tab!=="products";$("#editor").hidden=true;$("#texts").hidden=b.dataset.tab!=="texts";$("#seasonal").hidden=b.dataset.tab!=="seasonal";msg("")});
 
 async function start(){
+  if(!$("#descBar").firstChild)$("#descBar").appendChild(LynxRTE.toolbar());
   $("#setup").hidden=true;$("#app").hidden=false;$("#logout").hidden=false;
   try{
     const [o,c]=await Promise.all([getJson("packages.json"),getJson("content.json")]);
