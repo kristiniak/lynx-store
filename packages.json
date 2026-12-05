@@ -5,13 +5,19 @@
     "gallery": [
       "assets/packages/kitchen-1796438604730.jpg"
     ],
-    "description": "",
+    "description": "<p style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><b>What you get</b></span><br></p><p></p><p>♥ The set includes 38 props<br>♥ 3 variants of color (wood, blue, green)<br>♥ 12 pieces of furniture props and a background for each kitchen</p><p></p><p></p><div><br></div>",
     "title": "",
     "ratio": "",
     "fit": "contain",
     "box": "below",
     "video": "",
-    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/7e182b459e813b116f85f99159e268ea10fd7814.png"
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/7e182b459e813b116f85f99159e268ea10fd7814.png",
+    "split": 46,
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
   },
   "6727284": {
     "_nazov": "Outdoor Set",
