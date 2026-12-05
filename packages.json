@@ -1,4 +1,18 @@
 {
+  "6722491": {
+    "_nazov": "Kitchen",
+    "image": "assets/packages/kitchen-1796438602718.jpg",
+    "gallery": [
+      "assets/packages/kitchen-1796438604730.jpg"
+    ],
+    "description": "",
+    "title": "",
+    "ratio": "",
+    "fit": "",
+    "box": "below",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/7e182b459e813b116f85f99159e268ea10fd7814.png"
+  },
   "6727284": {
     "_nazov": "Outdoor Set",
     "title": "",
@@ -69,11 +83,6 @@
     "description": ""
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "Kitchen": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "Christmas Set": {
     "image": "",
     "gallery": [],
