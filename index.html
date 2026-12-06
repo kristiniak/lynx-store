@@ -376,9 +376,12 @@ const dn=p=>p._day?advTitle(p):p.name;
 const advTitle=p=>String(p.name).replace(/^\s*day\s*\d{1,2}\s*[-–—:|]?\s*/i,"")||p.name;
 const EDIT=new URLSearchParams(location.search).has("edit");
 try{sessionStorage.removeItem("advTest")}catch(e){}
-const today=()=>{if(EDIT)return 24;const n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,Y=CONFIG.ADVENT_YEAR;
+/* TEST ADVENTU: otvor stránku s ?advtest — panel vľavo dole prepína dátum, ostatní návštevníci nič nevidia */
+const TEST=new URLSearchParams(location.search).has("advtest");
+let testDay=6;
+const today=()=>{if(TEST)return testDay;if(EDIT)return 24;const n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,Y=CONFIG.ADVENT_YEAR;
   if(y<Y||(y===Y&&m<CONFIG.ADVENT_MONTH))return 0;if(y===Y&&m===CONFIG.ADVENT_MONTH)return n.getDate();return 99}; // 99 = po advente, všetko vydané
-const advLive=()=>{if(EDIT)return true;const d=today();return d>0&&d<=CONFIG.ADVENT_HIDE_AFTER};
+const advLive=()=>{if(EDIT&&!TEST)return true;const d=today();return d>0&&d<=CONFIG.ADVENT_HIDE_AFTER};
 let advPk=[];
 let cats=[],pk=[],cat="All",sub="",openDD=null,q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
@@ -401,6 +404,8 @@ function setData(data){
   const d=today(),seen=new Set();
   const all=data.flatMap(c=>{const par=c.parent&&c.parent.name;return (c.packages||[]).map(p=>({...p,_cat:isAdv(c.name)?SEASON:(par||c.name),_sub:isAdv(c.name)?ADV:(par?c.name:""),_day:advDay(p)}))}).filter(p=>!seen.has(p.id)&&seen.add(p.id));
   all.forEach(p=>{p._seas=GROUPS.filter(g=>(g.packages||[]).map(String).includes(String(p.id))).map(g=>g.name);if(p._day||p._sub===ADV)p._seas.unshift(ADV)});
+  if(TEST){const IM=["christmas-set-1796440725011","pets-set-1796436748814","kitchen-1796438602718","outdoor-set-1796437433497","game-room-1796442327278","cinema-props-1796442620850"];
+    [6,13,14,15,16,17,18,19,20,21,22,23,24].forEach((day,i)=>{if(!all.some(p=>p._day===day))all.push({id:900000+day,name:`Day ${day} - Test item ${day}`,total_price:i%3?4.99:0,base_price:i%3?4.99:0,currency:"EUR",image:`assets/packages/${IM[i%IM.length]}.jpg`,description:"<p>Testovací produkt — vidíš ho len v teste.</p>",_cat:SEASON,_sub:ADV,_day:day,_seas:[ADV]})})}
   advPk=all.filter(p=>p._day);
   pk=all.filter(p=>!p._day||p._day<=d);
   const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==SEASON);
@@ -525,7 +530,8 @@ function oldView(id){
 const closeModal=()=>{$("#modal").classList.remove("on");if(!$("#drawer").classList.contains("on"))$("#shade").classList.remove("on")};
 
 const DAYS=[6,13,14,15,16,17,18,19,20,21,22,23,24];
-let advOpened=store.get("lynx_adv_open")||[];
+const OPENKEY=TEST?"lynx_adv_open_test":"lynx_adv_open";
+let advOpened=store.get(OPENKEY)||[];
 const LOCK='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function advent(){
   const d=today(),on=advLive();
@@ -542,7 +548,7 @@ function advent(){
   advBanner();
 }
 function openDoor(btn,p){
-  advOpened=[...new Set([...advOpened,p.id])];store.set("lynx_adv_open",advOpened);
+  advOpened=[...new Set([...advOpened,p.id])];store.set(OPENKEY,advOpened);
   btn.classList.remove("ready");btn.classList.add("open");
   btn.querySelector(".front .tag")?.remove();
   btn.setAttribute("aria-label",`Day ${p._day}: ${advTitle(p)}`);
@@ -559,6 +565,7 @@ function advBanner(){
   if(tp){sub.innerHTML=advOpened.includes(tp.id)?`Today: <em>${esc(advTitle(tp))}</em>`:`Door <em>${d}</em> is ready — ${Number(tp.total_price)?"new drop":"free gift"} inside!`;return}
   if(d>24){sub.innerHTML="Missed a day? <em>All doors are open</em>";return}
   const nx=DAYS.find(x=>x>d);
+  if(TEST&&nx){sub.innerHTML=`Next door: <em>${nx}</em> (test)`;return}
   if(DAYS.includes(d)){sub.innerHTML=`Door <em>${d}</em> opens soon`;return}
   if(!nx)return;
   const target=new Date(CONFIG.ADVENT_YEAR,CONFIG.ADVENT_MONTH-1,nx);
@@ -663,6 +670,13 @@ async function loadContent(){
 }
 window.LYNX={ovr:()=>OVR,rerender:()=>route(),preview:(id,data)=>{PREV=data?{id,data}:null;const m=location.hash.match(/^#package-(\d+)$/);if(m&&m[1]==String(id))showProduct(id)}};
 if(EDIT){const sc=document.createElement("script");sc.src="editor.js?v="+Date.now();document.body.appendChild(sc)}
+if(TEST){const st=document.createElement("style");st.textContent=`.tpan{position:fixed;left:14px;bottom:14px;z-index:300;background:#0d0616f2;border:2px solid var(--cyan);box-shadow:var(--glowC);border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-weight:600;max-width:calc(100vw - 28px)}.tpan b{font:800 13px Orbitron,sans-serif;color:var(--cyan);letter-spacing:.08em}.tpan .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tpan button{font:700 15px Rajdhani,sans-serif;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#05020a;color:var(--ink);cursor:pointer}.tpan button:hover{border-color:var(--pink)}.tpan .d{font:800 18px Orbitron,sans-serif;min-width:86px;text-align:center}.tpan small{color:var(--mute)}`;document.head.appendChild(st);
+  const pn=document.createElement("div");pn.className="tpan";document.body.appendChild(pn);
+  const draw=()=>{pn.innerHTML=`<b>TEST ADVENTU</b><div class="r"><button data-t="-1">◀</button><span class="d">${testDay}. 12.</span><button data-t="1">▶</button></div><div class="r"><button data-t="6">6.</button><button data-t="13">13.</button><button data-t="24">24.</button><button data-t="27">27.</button><button data-t="r">Zavrieť dvierka</button></div><small>${testDay>CONFIG.ADVENT_HIDE_AFTER?"Kalendár je skrytý (po "+CONFIG.ADVENT_HIDE_AFTER+".12.)":"Chýbajúce dni = testovacie produkty"}</small>`};
+  pn.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const t=b.dataset.t;
+    if(t==="r"){advOpened=[];store.set(OPENKEY,null)}else if(t==="1"||t==="-1")testDay=Math.min(31,Math.max(1,testDay+Number(t)));else testDay=Number(t);
+    draw();setData(lastData);route()};
+  draw()}
 advent();route();
 load().then(async()=>{
   route();
