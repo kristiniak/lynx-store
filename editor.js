@@ -53,6 +53,13 @@ body.embed .ed-bar b{display:none}
 .ed-b.dragging{opacity:.35}
 .ed-rte{position:fixed;left:10px;top:10px;z-index:95;max-width:calc(100vw - 20px);box-shadow:0 0 18px #22d3ff55;display:none}
 .ed-rte.on{display:flex}
+@media(min-width:801px){
+body.editing{padding-left:max(0px,calc(1660px - 100vw))}
+.ed-rte{left:12px!important;top:84px!important;width:196px;max-width:196px;max-height:calc(100vh - 180px);overflow-y:auto;align-content:flex-start}
+.ed-rte select{flex:1 1 100%;max-width:none}
+.ed-rte .sep{width:100%;height:1px;margin:3px 0}
+.ed-rte button[data-t]{flex:1 1 40%}
+}
 </style>`);
 
 let pid=null,pname="",blocks=[],dirty=false,drag=null,saving=false,desc=null,descTouched=false,descBase="";
@@ -78,8 +85,8 @@ function setDirty(v){dirty=v;toParent({type:"lynx-dirty",v});$("#edSave").disabl
 function rteBar(){
   if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();t.classList.add("ed-rte");document.body.appendChild(t);
   let el=null;
-  // lišta vždy tesne nad textom, ktorý upravuješ; pri dlhom texte sa drží hore na obrazovke, kým je text vidno
-  const place=()=>{if(!el||!t.classList.contains("on"))return;if(!document.body.contains(el)){el=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-rich]");if(!el)return}
+  // na PC je lišta pevne vľavo na boku (CSS); na mobile tesne nad textom, ktorý upravuješ; pri dlhom texte sa drží hore na obrazovke, kým je text vidno
+  const place=()=>{if(!el||!t.classList.contains("on")||window.innerWidth>800)return;if(!document.body.contains(el)){el=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-rich]");if(!el)return}
     const r=el.getBoundingClientRect(),h=t.offsetHeight,w=Math.min(t.scrollWidth,window.innerWidth-20);
     let top=r.top-h-8;const minTop=window.innerWidth>800?72:8;if(top<minTop)top=Math.min(minTop,r.bottom-h);
     t.style.top=Math.max(4,top)+"px";t.style.left=Math.max(10,Math.min(r.left,window.innerWidth-w-10))+"px"};
