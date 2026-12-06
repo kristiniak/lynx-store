@@ -59,7 +59,6 @@ a{color:var(--cyan)}
 /* nočné mesto za logom — slabé, ružovo-fialové, dole sa stratí do farby shopu */
 .city{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .city canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6;-webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%)}
-.city::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 42%,var(--bg) 0%,#05020acc 35%,transparent 75%);z-index:1}
 .city::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,var(--bg));z-index:1}
 /* výrazný advent banner pod logom */
 .advb{position:relative;display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);padding:14px 22px 14px 16px;border-radius:18px;background:#0d0616e6;isolation:isolate;max-width:min(92vw,520px);text-align:start;transition:transform .2s}
@@ -216,33 +215,42 @@ a{color:var(--cyan)}
 .door .hole .vw{position:relative;font:700 11px Rajdhani,sans-serif;letter-spacing:.12em;color:var(--cyan)}
 .door .tag{position:absolute;top:6px;left:6px;z-index:1;font:700 11px Rajdhani,sans-serif;padding:0 6px;border-radius:8px;background:var(--cyan);color:#000}
 .door .tag.p{background:var(--pink)}
-.door .leaf{position:absolute;inset:0;border-radius:14px;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,1.4,.5,1);z-index:2}
-.door .leaf>span{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.door .front{background:linear-gradient(150deg,#1d0a2b,#0d0616 55%,#0a1220);border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:2px;overflow:hidden}
-.door .front::before{content:"";position:absolute;inset:7px;border:1px dashed #ffffff1f;border-radius:9px}
-.door .front::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#ffffff40}
-.door .front span.n{position:relative}
-.door .front small{position:relative;font:600 12px Rajdhani,sans-serif;letter-spacing:.06em;line-height:1.1}
-.door .back{transform:rotateY(180deg);background:linear-gradient(150deg,#3a0f4f,#160822);border:2px solid #ff2bd699;box-shadow:inset 0 0 14px #ff2bd644}
-.door.open .leaf{transform:rotateY(-108deg)}
+/* dvojkrídlové dvierka: krídla sa otvoria do strán a zmiznú */
+.door .lfs{position:absolute;inset:0;z-index:2;transform-style:preserve-3d}
+.door .lf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(160deg,#1d0a2b,#0d0616 60%,#0a1220);border:2px solid var(--line);transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .35s ease .55s,border-color .2s;backface-visibility:hidden}
+.door .lf.l{left:0;border-radius:14px 3px 3px 14px;border-right-width:1px;transform-origin:left center}
+.door .lf.r{right:0;border-radius:3px 14px 14px 3px;border-left-width:1px;transform-origin:right center}
+.door .lf::before{content:"";position:absolute;inset:7px;border:1px dashed #ffffff1a;border-radius:8px}
+.door .lf::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#ffffff40}
+.door .lf.l::after{right:7px}.door .lf.r::after{left:7px}
+.door .face{position:absolute;inset:0;z-index:3;display:grid;place-items:center;align-content:center;gap:2px;pointer-events:none;transition:opacity .25s}
+.door .face span.n{position:relative}
+.door .face small{position:relative;font:600 12px Rajdhani,sans-serif;letter-spacing:.06em;line-height:1.1}
+.door.open .lf.l{transform:rotateY(-100deg);opacity:0}
+.door.open .lf.r{transform:rotateY(100deg);opacity:0}
+.door.open .face{opacity:0}
 .door.open .hole{border-color:var(--cyan);box-shadow:var(--glowC),inset 0 0 18px #000}
-.door.ready .front{border-color:var(--pink);color:var(--ink);box-shadow:var(--glowP),inset 0 0 16px #ff2bd633}
-.door.ready .front small{color:var(--pink)}
+.door.ready .lf{border-color:var(--pink);box-shadow:inset 0 0 16px #ff2bd633}
+.door.ready .lfs{border-radius:14px;box-shadow:var(--glowP)}
+.door.ready .face{color:var(--ink)}
+.door.ready .face small{color:var(--pink)}
 .door.ready{animation:knock 3.2s ease-in-out infinite}
-.door.today.ready .front{animation:pulse 1.6s infinite}
-.door.ready:hover .leaf{transform:rotateY(-14deg)}
-.door.soon .front{color:var(--ink);border-color:#22d3ff66}
-.door.soon .front small{color:var(--cyan)}
+.door.today.ready .lfs{animation:pulse 1.6s infinite}
+.door.ready:hover .lf.l{transform:rotateY(-16deg)}
+.door.ready:hover .lf.r{transform:rotateY(16deg)}
+.door.soon .face{color:var(--ink)}
+.door.soon .lf{border-color:#22d3ff66}
+.door.soon .face small{color:var(--cyan)}
 .door:disabled{cursor:default}
-.door:disabled .front{opacity:.6}
-.door.nick .front{border-color:#ff2bd688}
-.door.nick .front small.st{color:var(--pink)}
+.door:disabled .lfs,.door:disabled .face{opacity:.6}
+.door.nick .lf{border-color:#ff2bd688}
+.door.nick .face small.st{color:var(--pink)}
 .door .lock{width:16px;height:16px;opacity:.7;position:relative}
-@keyframes pulse{50%{box-shadow:0 0 2px #ff2bd6,inset 0 0 6px #ff2bd622}}
+@keyframes pulse{50%{box-shadow:0 0 2px #ff2bd6}}
 @keyframes knock{0%,86%,100%{transform:none}89%{transform:rotate(-2deg)}92%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
 .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:5;animation:spark .8s ease-out forwards}
 @keyframes spark{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.2);opacity:0}}
-@media (prefers-reduced-motion:reduce){.door .leaf{transition:none}}
+@media (prefers-reduced-motion:reduce){.door .lf{transition:none}}
 .lead{color:var(--mute);max-width:640px;margin:12px 0 0}
 </style>
 <section class="band" id="advent"><div class="wrap">
@@ -334,7 +342,8 @@ const CONFIG = {
   CURRENCY_FALLBACK: "EUR",
   ADVENT_MONTH: 12, // December
   ADVENT_YEAR: 2026, // calendar shows 1–26 Dec of this year, then hides itself
-  ADVENT_HIDE_AFTER: 26 // last day the calendar is visible
+  ADVENT_HIDE_AFTER: 26, // last day the calendar is visible
+  HERO_BG: "grid" // pozadie pod logom: grid / aurora / lasers / rain / city
 };
 /* ADVENT CALENDAR — nothing to edit here.
    Name a package "Day 13 - Snowy Cupcake" (the number = the date), in ANY category.
@@ -544,13 +553,13 @@ function advent(){
     const cls=`door${nick?" nick":""}${now?" today":""}${p?(op?" open":" ready"):rel?" soon":""}`;
     return `<button class="${cls}" data-d="${day}" ${p?"":"disabled"} aria-label="Day ${day}${p?(op?": "+esc(advTitle(p)):", ready to open"):rel?", coming soon":", locked"}">
       <span class="hole"${img?` style="background-image:url('${esc(img)}')"`:""}>${p?tag+`<small>${esc(advTitle(p))}</small><span class="vw">VIEW ›</span>`:""}</span>
-      <span class="leaf"><span class="front">${p&&!op?tag:""}<span class="n">${day}</span>${nick?'<small class="st">St. Nicholas</small>':""}${st}</span><span class="back"></span></span></button>`}).join("");
+      <span class="lfs"><span class="lf l"></span><span class="lf r"></span></span><span class="face">${p&&!op?tag:""}<span class="n">${day}</span>${nick?'<small class="st">St. Nicholas</small>':""}${st}</span></button>`}).join("");
   advBanner();
 }
 function openDoor(btn,p){
   advOpened=[...new Set([...advOpened,p.id])];store.set(OPENKEY,advOpened);
   btn.classList.remove("ready");btn.classList.add("open");
-  btn.querySelector(".front .tag")?.remove();
+  
   btn.setAttribute("aria-label",`Day ${p._day}: ${advTitle(p)}`);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)for(let i=0;i<16;i++){const s=document.createElement("i");s.className="spark";
     const a=Math.random()*Math.PI*2,r=50+Math.random()*60;s.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;background:${i%2?"var(--pink)":"var(--cyan)"};box-shadow:0 0 8px ${i%2?"#ff2bd6":"#22d3ff"}`;
@@ -574,33 +583,60 @@ function advBanner(){
     sub.innerHTML=`Door <em>${nx}</em> opens in <em>${D?D+"d ":""}${z(H)}h ${z(M)}m${D?"":" "+z(S)+"s"}</em>`};
   draw();advTick=setInterval(draw,1000);
 }
-/* nočné mesto v pozadí hero — kreslené kódom, okná jemne blikajú */
-(function city(){
-  const cv=$("#city");if(!cv)return;const g=cv.getContext("2d");let W,H,wins=[],seed;
+/* POZADIE HERO — vyber v CONFIG.HERO_BG alebo na skúšku cez adresu ?bg=grid / aurora / lasers / rain / city */
+(function heroBg(){
+  const cv=$("#city");if(!cv)return;const g=cv.getContext("2d");
+  const kind=new URLSearchParams(location.search).get("bg")||CONFIG.HERO_BG||"grid";
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,t0=performance.now(),seed=7,parts=[],vis=true;
   const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const LIT=["#ff2bd6","#ff6be3","#c86bff","#22d3ff","#ffd1f5","#8a5cff"];
-  function draw(){
-    const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
-    cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);seed=1337;wins=[];
-    const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#05020a");sky.addColorStop(.45,"#1a0629");sky.addColorStop(.78,"#3a0d4a");sky.addColorStop(1,"#5a1060");
-    g.fillStyle=sky;g.fillRect(0,0,W,H);
-    const glow=g.createRadialGradient(W/2,H*.85,0,W/2,H*.85,W*.7);glow.addColorStop(0,"#ff2bd655");glow.addColorStop(1,"#ff2bd600");g.fillStyle=glow;g.fillRect(0,0,W,H);
-    for(let i=0;i<70;i++){g.fillStyle=`rgba(255,220,255,${.15+rnd()*.4})`;g.fillRect(rnd()*W,rnd()*H*.45,1.2,1.2)}
-    const layers=[{c:"#2a0d3c",min:.35,max:.75,w:[40,90],p:.18,a:.35},{c:"#170722",min:.25,max:.6,w:[34,80],p:.28,a:.6},{c:"#0b0412",min:.12,max:.42,w:[30,70],p:.35,a:.9}];
-    layers.forEach(L=>{let x=-20;while(x<W+20){const bw=L.w[0]+rnd()*(L.w[1]-L.w[0]),bh=H*(L.min+rnd()*(L.max-L.min)),top=H-bh;
-      g.fillStyle=L.c;g.fillRect(x,top,bw,bh);
-      if(rnd()<.3){g.fillRect(x+bw*.3,top-14,bw*.4,14)}
-      if(rnd()<.25){g.fillRect(x+bw/2-1,top-38,2,38);wins.push({x:x+bw/2-2,y:top-40,w:4,h:4,c:"#ff3b6b",bg:"#05020a00",on:1,blink:1,a:1})}
-      if(rnd()<.18){const sy=top+10+rnd()*30,nc=rnd()<.5?"#ff2bd6":"#22d3ff";g.save();g.shadowColor=nc;g.shadowBlur=12;g.fillStyle=nc;g.globalAlpha=L.a*.8;g.fillRect(x+6,sy,bw-12,3);g.restore()}
-      const ww=3,wh=4,gx=7,gy=9;
-      for(let wy=top+12;wy<H-4;wy+=gy)for(let wx=x+5;wx<x+bw-6;wx+=gx){if(rnd()<L.p){const w={x:wx,y:wy,w:ww,h:wh,c:LIT[Math.floor(rnd()*LIT.length)],bg:L.c,on:1,a:L.a*(.5+rnd()*.5)};wins.push(w);paint(w)}}
-      x+=bw+rnd()*4}});
-    const fog=g.createLinearGradient(0,H*.55,0,H);fog.addColorStop(0,"#ff2bd600");fog.addColorStop(1,"#ff2bd622");g.fillStyle=fog;g.fillRect(0,H*.55,W,H*.45);
-  }
-  function paint(w){g.globalAlpha=1;g.fillStyle=w.bg;if(w.bg!=="#05020a00")g.fillRect(w.x,w.y,w.w,w.h);if(w.on){g.globalAlpha=w.a;g.fillStyle=w.c;g.fillRect(w.x,w.y,w.w,w.h)}g.globalAlpha=1}
-  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(draw,150)});draw();
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  setInterval(()=>{if(!wins.length||document.hidden)return;for(let i=0;i<6;i++){const w=wins[Math.floor(Math.random()*wins.length)];if(w.blink)continue;w.on=!w.on;paint(w)}},700);
+  function size(){const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);init()}
+  function sky(stops){const s=g.createLinearGradient(0,0,0,H);stops.forEach(([o,c])=>s.addColorStop(o,c));g.fillStyle=s;g.fillRect(0,0,W,H)}
+  function stars(n,maxY){seed=99;for(let i=0;i<n;i++){g.fillStyle=`rgba(255,225,255,${.12+rnd()*.35})`;g.fillRect(rnd()*W,rnd()*H*maxY,1.2,1.2)}}
+  function init(){seed=7;parts=[];
+    if(kind==="aurora")for(let i=0;i<70;i++)parts.push({x:rnd()*W,y:rnd()*H,r:.6+rnd()*1.6,v:.15+rnd()*.4,d:rnd()*6});
+    if(kind==="rain")for(let i=0;i<Math.round(W/9);i++)parts.push({x:rnd()*W,y:rnd()*H,l:20+rnd()*70,v:2+rnd()*5,c:rnd()<.6?"255,43,214":"34,211,255",a:.15+rnd()*.45});
+    if(kind==="city")drawCity()}
+  /* 1 — retro neónová mriežka s horizontom a horami */
+  function grid(t){
+    const hz=H*.6;sky([[0,"#05020a"],[.5,"#1a0629"],[.6,"#3d0c4c"],[1,"#05020a"]]);stars(60,.5);
+    seed=3;g.fillStyle="#24083a";g.beginPath();g.moveTo(0,hz);let x=0;while(x<=W){x+=40+rnd()*90;g.lineTo(x,hz-20-rnd()*H*.12)}g.lineTo(W,hz);g.fill();
+    g.save();g.shadowColor="#ff2bd6";g.shadowBlur=18;g.fillStyle="#ff2bd6";g.fillRect(0,hz-1,W,2);g.restore();
+    g.strokeStyle="rgba(255,43,214,.55)";g.lineWidth=1;const vx=W/2;
+    for(let i=-24;i<=24;i++){g.beginPath();g.moveTo(vx+i*14,hz);g.lineTo(vx+i*W*.12,H);g.stroke()}
+    const sp=(t/1000*0.35)%1;for(let k=0;k<14;k++){const z=(k+sp)/14,y=hz+(H-hz)*z*z;g.globalAlpha=Math.min(1,z*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.globalAlpha=1}
+  /* 2 — polárna žiara + sneh */
+  function aurora(t){
+    sky([[0,"#05020a"],[.6,"#12051f"],[1,"#05020a"]]);stars(80,.7);const tt=t/1000;
+    [["255,43,214",.32,.0],["140,90,255",.4,1.7],["34,211,255",.5,3.1]].forEach(([c,yb,ph])=>{
+      for(let x=0;x<=W;x+=6){const y=H*yb+Math.sin(x*.004+tt*.35+ph)*H*.07+Math.sin(x*.011+tt*.2+ph)*H*.03,h=H*(.16+.08*Math.sin(x*.006+tt*.3+ph));
+        const gr=g.createLinearGradient(0,y-h,0,y+h*.3);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(.75,`rgba(${c},.22)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x,y-h,6,h*1.3)}});
+    g.fillStyle="#fff";parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(tt+p.d)*.25;if(p.y>H){p.y=-4;p.x=Math.random()*W}g.globalAlpha=.55;g.fillRect(p.x,p.y,p.r,p.r)});g.globalAlpha=1}
+  /* 3 — neónové lúče ako na klube */
+  function lasers(t){
+    sky([[0,"#05020a"],[.7,"#1a0629"],[1,"#2a0a3a"]]);const tt=t/1000;g.globalCompositeOperation="lighter";
+    const beams=[[0,H,"255,43,214",0],[W,H,"34,211,255",1.3],[W*.25,H,"34,211,255",2.4],[W*.75,H,"255,43,214",3.7]];
+    beams.forEach(([bx,by,c,ph])=>{const ang=-Math.PI/2+Math.sin(tt*.4+ph)*.55,len=H*1.4,w=.035;
+      const gr=g.createLinearGradient(bx,by,bx+Math.cos(ang)*len,by+Math.sin(ang)*len);gr.addColorStop(0,`rgba(${c},.35)`);gr.addColorStop(1,`rgba(${c},0)`);
+      g.fillStyle=gr;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(ang-w)*len,by+Math.sin(ang-w)*len);g.lineTo(bx+Math.cos(ang+w)*len,by+Math.sin(ang+w)*len);g.fill()});
+    g.globalCompositeOperation="source-over";const hz=g.createLinearGradient(0,H*.7,0,H);hz.addColorStop(0,"rgba(255,43,214,0)");hz.addColorStop(1,"rgba(255,43,214,.18)");g.fillStyle=hz;g.fillRect(0,H*.7,W,H*.3)}
+  /* 4 — neónový dážď */
+  function rain(){
+    sky([[0,"#05020a"],[.6,"#14051f"],[1,"#24082f"]]);
+    parts.forEach(p=>{p.y+=p.v;if(p.y-p.l>H){p.y=-10;p.x=Math.random()*W}const gr=g.createLinearGradient(0,p.y-p.l,0,p.y);gr.addColorStop(0,`rgba(${p.c},0)`);gr.addColorStop(1,`rgba(${p.c},${p.a})`);g.fillStyle=gr;g.fillRect(p.x,p.y-p.l,1.5,p.l)})}
+  /* 5 — pôvodné mesto (statické) */
+  let cityImg=null;
+  function drawCity(){const off=document.createElement("canvas");off.width=cv.width;off.height=cv.height;const o=off.getContext("2d");o.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+    const sg=o.createLinearGradient(0,0,0,H);sg.addColorStop(0,"#05020a");sg.addColorStop(.5,"#1a0629");sg.addColorStop(1,"#5a1060");o.fillStyle=sg;o.fillRect(0,0,W,H);seed=1337;
+    const LIT=["#ff2bd6","#c86bff","#22d3ff","#ffd1f5"];
+    [{c:"#2a0d3c",min:.35,max:.75,p:.18,a:.35},{c:"#170722",min:.25,max:.6,p:.28,a:.6},{c:"#0b0412",min:.12,max:.42,p:.35,a:.9}].forEach(L=>{let x=-20;while(x<W+20){const bw=34+rnd()*56,bh=H*(L.min+rnd()*(L.max-L.min)),top=H-bh;o.fillStyle=L.c;o.fillRect(x,top,bw,bh);
+      for(let wy=top+12;wy<H-4;wy+=9)for(let wx=x+5;wx<x+bw-6;wx+=7)if(rnd()<L.p){o.globalAlpha=L.a*(.5+rnd()*.5);o.fillStyle=LIT[Math.floor(rnd()*4)];o.fillRect(wx,wy,3,4);o.globalAlpha=1}x+=bw+rnd()*4}});cityImg=off}
+  function city(){if(cityImg){g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cityImg,0,0);g.restore()}}
+  const F={grid,aurora,lasers,rain,city}[kind]||grid;
+  function frame(now){if(vis&&!document.hidden)F(now-t0);if(!still)requestAnimationFrame(frame)}
+  new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(still)F(0)},150)});
+  size();if(still)F(0);else requestAnimationFrame(frame);
 })();
 /* neon logo: lights up top→bottom, hums, switches off bottom→top, repeats */
 (function neon(){
