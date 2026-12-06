@@ -58,7 +58,11 @@ a{color:var(--cyan)}
 .hero .in{position:relative;z-index:1;display:grid;justify-items:center;gap:18px}
 /* nočné mesto za logom — slabé, ružovo-fialové, dole sa stratí do farby shopu */
 .city{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.city canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;-webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%)}
+.city canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.05;will-change:opacity;-webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%)}
+.city canvas.on{animation:cOn .9s forwards}.city canvas.lit{opacity:.5}.city canvas.off{animation:cOff .9s forwards}
+@keyframes cOn{0%{opacity:.05}10%{opacity:.5}14%{opacity:.08}30%{opacity:.45}34%{opacity:.1}55%{opacity:.5}60%{opacity:.2}100%{opacity:.5}}
+@keyframes cOff{0%{opacity:.5}12%{opacity:.1}20%{opacity:.45}35%{opacity:.06}45%{opacity:.4}60%{opacity:.08}72%{opacity:.3}100%{opacity:.05}}
+@media (prefers-reduced-motion:reduce){.city canvas{opacity:.5}}
 .city::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,var(--bg));z-index:1}
 /* výrazný advent banner pod logom */
 .advb{position:relative;display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);padding:14px 22px 14px 16px;border-radius:18px;background:#0d0616e6;isolation:isolate;max-width:min(92vw,520px);text-align:start;transition:transform .2s}
@@ -76,15 +80,16 @@ a{color:var(--cyan)}
 @keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}
 .neon{position:relative;width:min(78vw,440px);aspect-ratio:1}
 .neon i{position:absolute;inset:0;background:url(assets/logo-neon.png) center/contain no-repeat;opacity:.06;filter:brightness(.4)}
-.neon .p1{-webkit-mask-image:linear-gradient(#000 57%,transparent 63%);mask-image:linear-gradient(#000 57%,transparent 63%)}
-.neon .p2{-webkit-mask-image:linear-gradient(transparent 57%,#000 63%,#000 73%,transparent 79%);mask-image:linear-gradient(transparent 57%,#000 63%,#000 73%,transparent 79%)}
-.neon .p3{-webkit-mask-image:linear-gradient(transparent 73%,#000 79%);mask-image:linear-gradient(transparent 73%,#000 79%)}
+.neon .p1{-webkit-mask-image:linear-gradient(#000 61.6%,transparent 63.2%);mask-image:linear-gradient(#000 61.6%,transparent 63.2%)}
+.neon .p2{-webkit-mask-image:linear-gradient(transparent 61.6%,#000 63.2%,#000 75.8%,transparent 76.2%);mask-image:linear-gradient(transparent 61.6%,#000 63.2%,#000 75.8%,transparent 76.2%)}
+.neon .p3{-webkit-mask-image:linear-gradient(transparent 75.8%,#000 76.2%);mask-image:linear-gradient(transparent 75.8%,#000 76.2%)}
 .neon i.on{animation:nOn .9s forwards}
 .neon i.lit{opacity:1;filter:brightness(1) drop-shadow(0 0 12px #ff2bd655);animation:nHum 3s infinite}
+.neon i{will-change:opacity}
 .neon i.off{animation:nOff .9s forwards}
 @keyframes nOn{0%{opacity:.06;filter:brightness(.4)}10%{opacity:1;filter:brightness(1.4)}14%{opacity:.1}30%{opacity:.9}34%{opacity:.15}55%{opacity:1}60%{opacity:.4}100%{opacity:1;filter:brightness(1) drop-shadow(0 0 12px #ff2bd655)}}
 @keyframes nOff{0%{opacity:1;filter:brightness(1)}12%{opacity:.2}20%{opacity:.95}35%{opacity:.1}45%{opacity:.8}60%{opacity:.15}72%{opacity:.6}100%{opacity:.06;filter:brightness(.4)}}
-@keyframes nHum{0%,100%{filter:brightness(1) drop-shadow(0 0 10px #ff2bd655)}50%{filter:brightness(1.12) drop-shadow(0 0 22px #22d3ff66)}}
+@keyframes nHum{0%,100%{opacity:1}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.neon i{opacity:1;filter:none}}
 .hero p{max-width:560px;color:var(--mute);font-size:19px;margin:0}
 .hero .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -588,63 +593,34 @@ function advBanner(){
   draw();advTick=setInterval(draw,1000);
 }
 /* POZADIE HERO — neónové mesto z obrysových trubíc (ako logo).
-   Rozsvieti sa spolu s logom (od stredu do strán), potom zhasne spolu s ním. */
+   Kreslí sa iba raz (a pri zmene veľkosti okna). Rozsvietenie/zhasnutie robí CSS spolu s logom — žiadne prekresľovanie, nelaguje. */
 const CITY=(function neonCity(){
   const cv=$("#city");if(!cv)return null;const g=cv.getContext("2d");
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W=0,H=0,GY=0,B=[],seed=11,raf=0;
-  const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const COL=["#ff2bd6","#22d3ff","#b14bff"];
-  function build(){
-    seed=11;B=[];GY=H*.8;
-    [{back:1,c:1,a:.45,lw:1.2,hm:.55},{back:0,c:0,a:.9,lw:1.6,hm:.42}].forEach(L=>{
-      let x=-10;while(x<W+10){
-        const w=(L.back?30:40)+rnd()*(L.back?50:70),cx=(x+w/2)/W,edge=Math.min(1,Math.abs(cx-.5)*2.4); // nižšie v strede, aby nerušili logo
-        const h=H*(.06+edge*L.hm*(.55+rnd()*.45)+(L.back?.05:0)),top=GY-h,t=rnd();
-        const pts=[[x,GY],[x,top]];
-        if(t<.25){pts.push([x+w*.25,top],[x+w*.25,top-h*.12],[x+w*.75,top-h*.12],[x+w*.75,top],[x+w,top])}
-        else if(t<.45){pts.push([x+w*.5,top-h*.18],[x+w,top])}
-        else if(t<.6){pts.push([x+w,top-h*.1])}
-        else pts.push([x+w,top]);
-        pts.push([x+w,GY]);
-        const ant=rnd()<.3?[x+w*(.3+rnd()*.4),Math.min(...pts.map(p=>p[1]))]:null;
-        const win=[];const rows=Math.floor((h-14)/12);
-        for(let r=0;r<rows;r++)if(rnd()<.45){const y=top+12+r*12,s=x+5+rnd()*(w*.4),e=Math.min(x+w-5,s+6+rnd()*w*.5);win.push([s,y,e])}
-        const col=L.back?COL[1]:(rnd()<.75?COL[0]:COL[2]);
-        B.push({pts,ant,win,col,wc:rnd()<.5?COL[1]:col,a:L.a,lw:L.lw,back:L.back,cx,lvl:still?1:0,want:still?1:0,fl:0});
-        x+=w+(rnd()<.3?rnd()*14:0)}});
-    B.sort((a,b)=>a.back-b.back);
-  }
-  function stroke(b,k){
-    g.globalAlpha=b.a*(.07+.93*k);g.strokeStyle=b.col;g.lineWidth=b.lw;g.shadowColor=b.col;g.shadowBlur=k>.1?10:0;
-    g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
-    if(b.ant){g.beginPath();g.moveTo(b.ant[0],b.ant[1]);g.lineTo(b.ant[0],b.ant[1]-18);g.stroke()}
-    if(b.win.length){g.strokeStyle=b.wc;g.shadowColor=b.wc;g.globalAlpha*=.8;g.beginPath();b.win.forEach(([s,y,e])=>{g.moveTo(s,y);g.lineTo(e,y)});g.stroke()}
-  }
-  function draw(now){
-    g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";
-    const hz=g.createLinearGradient(0,GY-H*.25,0,GY);hz.addColorStop(0,"rgba(255,43,214,0)");hz.addColorStop(1,"rgba(255,43,214,.10)");g.globalAlpha=avg();g.fillStyle=hz;g.fillRect(0,GY-H*.25,W,H*.25);
-    let busy=false;
-    B.forEach(b=>{let k=b.lvl;if(b.fl>now){busy=true;k=Math.random()<.5?b.want:1-b.want}b.k=k;stroke(b,k)});
-    g.save();g.translate(0,GY*2);g.scale(1,-1);g.globalAlpha=1; // odraz na mokrej zemi
-    g.translate(0,GY*.0);B.forEach(b=>{const a=b.a;b.a=a*.22;stroke(b,b.k);b.a=a});g.restore();
-    g.globalAlpha=avg()*.8;g.strokeStyle="#ff2bd6";g.shadowColor="#ff2bd6";g.shadowBlur=12;g.lineWidth=1.5;g.beginPath();g.moveTo(0,GY);g.lineTo(W,GY);g.stroke();
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function draw(){
+    const r=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+    cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);seed=11;const GY=H*.8,B=[];
+    [{back:1,a:.45,lw:1.2,hm:.55},{back:0,a:.9,lw:1.6,hm:.42}].forEach(L=>{let x=-10;while(x<W+10){
+      const w=(L.back?30:40)+rnd()*(L.back?50:70),cx=(x+w/2)/W,edge=Math.min(1,Math.abs(cx-.5)*2.4);
+      const h=H*(.06+edge*L.hm*(.55+rnd()*.45)+(L.back?.05:0)),top=GY-h,t=rnd(),pts=[[x,GY],[x,top]];
+      if(t<.25)pts.push([x+w*.25,top],[x+w*.25,top-h*.12],[x+w*.75,top-h*.12],[x+w*.75,top],[x+w,top]);
+      else if(t<.45)pts.push([x+w*.5,top-h*.18],[x+w,top]);else if(t<.6)pts.push([x+w,top-h*.1]);else pts.push([x+w,top]);
+      pts.push([x+w,GY]);
+      const ant=rnd()<.3?[x+w*(.3+rnd()*.4),Math.min(...pts.map(p=>p[1]))]:null,win=[];
+      for(let k=0;k<Math.floor((h-14)/12);k++)if(rnd()<.45){const y=top+12+k*12,s=x+5+rnd()*w*.4;win.push([s,y,Math.min(x+w-5,s+6+rnd()*w*.5)])}
+      const col=L.back?"#22d3ff":(rnd()<.75?"#ff2bd6":"#b14bff");
+      B.push({pts,ant,win,col,wc:rnd()<.5?"#22d3ff":col,a:L.a,lw:L.lw});x+=w+(rnd()<.3?rnd()*14:0)}});
+    const st=(b,a)=>{g.globalAlpha=a;g.strokeStyle=b.col;g.shadowColor=b.col;g.lineWidth=b.lw;g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+      if(b.ant){g.moveTo(b.ant[0],b.ant[1]);g.lineTo(b.ant[0],b.ant[1]-18)}g.stroke();
+      if(b.win.length){g.strokeStyle=b.wc;g.shadowColor=b.wc;g.globalAlpha=a*.8;g.beginPath();b.win.forEach(([s,y,e])=>{g.moveTo(s,y);g.lineTo(e,y)});g.stroke()}};
+    g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";g.shadowBlur=10;
+    B.forEach(b=>st(b,b.a));
+    g.save();g.translate(0,GY*2);g.scale(1,-1);g.shadowBlur=4;B.forEach(b=>st(b,b.a*.2));g.restore(); // odraz na mokrej zemi
+    g.globalAlpha=.8;g.strokeStyle=g.shadowColor="#ff2bd6";g.shadowBlur=12;g.lineWidth=1.5;g.beginPath();g.moveTo(0,GY);g.lineTo(W,GY);g.stroke();
     g.shadowBlur=0;g.globalAlpha=1;g.globalCompositeOperation="source-over";
-    return busy;
   }
-  const avg=()=>B.length?.15+.85*B.reduce((s,b)=>s+b.lvl,0)/B.length:0;
-  function loop(now){const busy=draw(now);raf=busy?requestAnimationFrame(loop):0}
-  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
-  function power(on){const now=performance.now();
-    const order=[...B].sort((a,b)=>Math.abs(a.cx-.5)-Math.abs(b.cx-.5));if(!on)order.reverse();
-    order.forEach((b,i)=>{const d=i*(on?55:35)+Math.random()*120;setTimeout(()=>{b.want=on?1:0;b.fl=performance.now()+250+Math.random()*450;setTimeout(()=>{b.lvl=b.want},0);kick()},d)});
-  }
-  // občas zabliká jedna „pokazená“ trubica
-  if(!still)setInterval(()=>{if(document.hidden)return;const lit=B.filter(b=>b.lvl===1);if(!lit.length)return;const b=lit[Math.floor(Math.random()*lit.length)];b.fl=performance.now()+500;kick()},2600);
-  function size(){const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
-    const lit=B.length&&B.filter(b=>b.lvl).length>B.length/2;build();if(lit)B.forEach(b=>{b.lvl=b.want=1});draw(performance.now())}
-  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(size,150)});size();
-  return {power};
+  let rt,lw=0;addEventListener("resize",()=>{if(innerWidth===lw)return;clearTimeout(rt);rt=setTimeout(()=>{lw=innerWidth;draw()},200)});lw=innerWidth;draw();
+  return {set(c){cv.classList.remove("on","lit","off");if(c){void cv.offsetWidth;cv.classList.add(c)}}};
 })();
 /* neon logo: lights up top→bottom, hums, switches off bottom→top, repeats */
 (function neon(){
@@ -652,10 +628,10 @@ const CITY=(function neonCity(){
   const set=(el,c)=>{el.classList.remove("on","lit","off");if(c){void el.offsetWidth;el.classList.add(c)}};
   const at=(ms,f)=>setTimeout(f,ms);
   function cycle(){
-    at(300,()=>CITY&&CITY.power(true));
+    at(300,()=>{if(CITY){CITY.set("on");at(900,()=>CITY.set("lit"))}});
     parts.forEach((el,i)=>{at(300+i*850,()=>{set(el,"on");at(900,()=>set(el,"lit"))})});
     [...parts].reverse().forEach((el,i)=>at(9000+i*850,()=>set(el,"off")));
-    at(9200,()=>CITY&&CITY.power(false));
+    at(9000+(parts.length-1)*850,()=>CITY&&CITY.set("off"));
     at(9000+parts.length*850+1800,()=>{parts.forEach(el=>set(el,""));cycle()});
   }
   cycle();
