@@ -186,6 +186,25 @@
       }
     ]
   },
+  "7842154": {
+    "_nazov": "[ESCROWED] K9/CIV Rottweiler Puppy (Chop puppy)",
+    "image": "",
+    "gallery": [],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">✨</span><span style=\"color:rgb(255, 43, 214)\"><strong><span style=\"font-family:Orbitron\">What you get</span></strong>&nbsp;</span><span style=\"color:rgb(246, 238, 254)\">✨<br><br></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Mouth rigging</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Clean rigging &amp; runs smooth</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> All LODs</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;<strong>Adjusted animation offsets<br><br></strong></span></p><h3 style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">🐾&nbsp;</span><strong><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">Coats,&nbsp;clothing &amp; accessories</span></span></strong><span style=\"color:rgb(246, 238, 254)\"> 🐾<br><br></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 6 coat textures</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 12 eye textures (for both eyes)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 6 collars&nbsp;(leather, spiked, chain, tie, bow tie, K9)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 3 hats (Santa hat, antlers &amp; K9 mask)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 2 vests (each included twice with additional texture variations)<br><br></span></p><h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">🐕‍🦺 Vests&nbsp;🐕‍🦺<br><br></span></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;<strong>Vest 1</strong> – Default black color with colored stripes (Police, Sheriff, LSPD, LSSD, BCSO, SAHP)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;<strong>Vest 1.2</strong> – Pattern variations: green/blue/pink camo, floral, skulls, color palette (Police, Sheriff, LSPD, LSSD, BCSO, SAHP)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;<strong>Vest 2</strong> – Solid color variations (Police, Sheriff, LSPD, LSSD, BCSO, SAHP, EMS, Service Dog)</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;<strong>Vest 2.1</strong> – Pattern variations (Police, Sheriff, LSPD, LSSD, BCSO, SAHP, EMS, Service Dog)</span></p>",
+    "title": "",
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "https://www.youtube.com/watch?v=XDqGNzRfAk0",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/769c8f44d10a73582034e27fc9062f9ccf0ce053.png",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ]
+  },
   "7855562": {
     "_nazov": "Christmas props",
     "title": "Christmas props",
@@ -237,11 +256,6 @@
     "description": "<h3><p style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214);font-family:Orbitron;font-size:17px;font-weight:normal\">What you get<br><br></span></p></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Male / Female</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 15 Textures</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> LODs - High, Medium, Low</span></p>"
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
-  "[ESCROWED] K9/CIV Rottweiler Puppy (Chop puppy)": {
-    "image": "",
-    "gallery": [],
-    "description": ""
-  },
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
     "image": "",
     "gallery": [],
