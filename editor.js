@@ -54,7 +54,7 @@ body.embed .ed-bar b{display:none}
 .ed-rte{position:fixed;left:10px;top:10px;z-index:95;max-width:calc(100vw - 20px);box-shadow:0 0 18px #22d3ff55;display:none}
 .ed-rte.on{display:flex}
 @media(min-width:801px){
-body.editing{padding-left:max(0px,calc(1660px - 100vw))}
+body.editing:not(.rte-out):not(.embed){padding-left:max(0px,calc(1660px - 100vw))}
 .ed-rte{left:12px!important;top:84px!important;width:196px;max-width:196px;max-height:calc(100vh - 180px);overflow-y:auto;align-content:flex-start}
 .ed-rte select{flex:1 1 100%;max-width:none}
 .ed-rte .sep{width:100%;height:1px;margin:3px 0}
@@ -83,7 +83,10 @@ function status(t,cls=""){const s=$("#edSt");if(s){s.textContent=t;s.className="
 function setDirty(v){dirty=v;toParent({type:"lynx-dirty",v});$("#edSave").disabled=!v||saving;$("#edUndo").disabled=!v;if(v)status("Neuložené zmeny")}
 
 function rteBar(){
-  if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();t.classList.add("ed-rte");document.body.appendChild(t);
+  if($(".ed-rte")||!window.LynxRTE)return;const t=LynxRTE.toolbar();
+  // v admine ide lišta von z náhľadu, do prázdneho miesta vľavo
+  if(EMBED){try{if(parent.lynxRteMount&&parent.lynxRteMount(t)){document.body.classList.add("rte-out");return}}catch(e){}}
+  t.classList.add("ed-rte");document.body.appendChild(t);
   let el=null;
   // na PC je lišta pevne vľavo na boku (CSS); na mobile tesne nad textom, ktorý upravuješ; pri dlhom texte sa drží hore na obrazovke, kým je text vidno
   const place=()=>{if(!el||!t.classList.contains("on")||window.innerWidth>800)return;if(!document.body.contains(el)){el=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-rich]");if(!el)return}

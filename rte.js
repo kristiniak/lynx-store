@@ -58,7 +58,12 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;co
     const r=document.createRange();r.setStart(b,0);r.collapse(true);s.removeAllRanges();s.addRange(r);a.dispatchEvent(new Event("input",{bubbles:true}))},0)});
 function done(){if(!area)return;fontsToSpans(area);fixAlign(area);area.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener"});
   const s=getSelection();if(s.rangeCount)range=s.getRangeAt(0).cloneRange();area.dispatchEvent(new Event("input",{bubbles:true}))}
-function cmd(c,v){if(/^justify/.test(c)&&area){const hadText=[...area.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()||n.nodeType===1&&!BLK.test(n.tagName)&&n.tagName!=="BR");if(hadText){ensureBlocks(area);range=null;const s=getSelection();if(s.rangeCount&&area.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange();if(!range){const r=document.createRange();r.selectNodeContents(area);range=r}}}
+function cmd(c,v){if(/^justify/.test(c)&&area){const hadText=[...area.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()||n.nodeType===1&&!BLK.test(n.tagName)&&n.tagName!=="BR");if(hadText){
+    // zapamätaj si, kde je kurzor, lebo zabalenie do odseku by ho posunulo inam (a zarovnal by sa zlý riadok)
+    const k=range&&area.contains(range.startContainer)&&range.startContainer!==area&&area.contains(range.endContainer)&&range.endContainer!==area?[range.startContainer,range.startOffset,range.endContainer,range.endOffset]:null;
+    ensureBlocks(area);range=null;
+    if(k&&area.contains(k[0])&&area.contains(k[2])){try{const r=document.createRange();r.setStart(k[0],k[1]);r.setEnd(k[2],k[3]);range=r}catch(e){}}
+    if(!range){const r=document.createRange();r.selectNodeContents(area);range=r}}}
   if(!restore())return;document.execCommand("styleWithCSS",false,false);document.execCommand("defaultParagraphSeparator",false,"p");document.execCommand(c,false,v);done()}
 
 function size(px){if(!restore()||!px)return;document.execCommand("styleWithCSS",false,false);document.execCommand("fontSize",false,"7");
@@ -117,6 +122,13 @@ function clean(html){
       else if(!(n.tagName==="A"&&(k==="target"||k==="rel"))&&!((n.tagName==="TD"||n.tagName==="TH")&&(k==="colspan"||k==="rowspan")))n.removeAttribute(a.name)});
     if(n.tagName==="A"){n.target="_blank";n.rel="noopener"}
   });
+  // voľný text medzi nadpismi zabaľ do odsekov (inak sa zarovnanie nedá uložiť) a zahoď úplne prázdne odseky
+  let pp=null;[...root.childNodes].forEach(n=>{
+    if(n.nodeType===1&&/^(P|DIV|H2|H3|H4|BLOCKQUOTE|UL|OL|TABLE|HR)$/.test(n.tagName)){pp=null;return}
+    if(n.nodeType===3&&!n.textContent.trim()&&!pp){n.remove();return}
+    if(n.nodeType===1&&n.tagName==="BR"&&pp){pp.appendChild(n);pp=null;return}
+    if(!pp){pp=d.createElement("p");root.insertBefore(pp,n)}pp.appendChild(n)});
+  root.querySelectorAll("p").forEach(x=>{if(!x.childNodes.length)x.remove()});
   return root.innerHTML.trim();
 }
 const isHtml=t=>/<\/?(p|br|b|strong|i|em|u|s|span|div|h2|h3|blockquote|ul|ol|li|a|table)\b/i.test(String(t||""));

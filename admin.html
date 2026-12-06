@@ -71,6 +71,10 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
 .addbar button{font:700 15px Rajdhani,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px dashed var(--cyan);background:transparent;color:var(--cyan);cursor:pointer}
 .prev{border:2px dashed var(--line);border-radius:16px;padding:20px;margin-top:10px;background:var(--bg)}
 .prev:empty::before{content:"Zatiaľ žiadne bloky.";color:var(--mute)}
+.rte-side{position:fixed;z-index:60;width:200px;max-height:calc(100vh - 32px);overflow-y:auto;align-content:flex-start;box-shadow:0 0 18px #22d3ff55}
+.rte-side select{flex:1 1 100%;max-width:none}
+.rte-side .sep{width:100%;height:1px;margin:3px 0}
+.rte-side button[data-t]{flex:1 1 40%}
 </style>
 </head>
 <body>
@@ -178,7 +182,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
   </div>
 </div>
 
-<script src="rte.js"></script>
+<script src="rte.js?v=7"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -226,6 +230,23 @@ let pend=[],edSnap="";
 const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,photos.map(p=>p.url||"new").join(",")].join("|");
 let pageDirty=false,collectWait=null;
 const frame=()=>$("#pageFrame").contentWindow;
+// lišta na úpravu textu z náhľadu sa presunie sem, do prázdneho miesta vľavo od adminu, a ide so scrollom
+let rteSide=null;
+function rteSidePlace(){
+  if(!rteSide||!document.body.contains(rteSide))return;
+  const f=$("#pageFrame"),w=$(".wrap");
+  if(!f||!f.offsetParent||$("#editor").hidden){rteSide.style.display="none";return}
+  const fr=f.getBoundingClientRect(),wl=w.getBoundingClientRect().left,W=rteSide.offsetWidth||200;
+  rteSide.style.display="flex";
+  rteSide.style.left=Math.max(10,wl-W-24)+"px";
+  const h=rteSide.offsetHeight;let top=Math.max(16,fr.top);top=Math.min(top,Math.max(16,fr.bottom-h));
+  rteSide.style.top=top+"px";
+}
+window.lynxRteMount=el=>{
+  const w=$(".wrap");if(!w||w.getBoundingClientRect().left<240)return false;
+  if(rteSide&&rteSide!==el)rteSide.remove();
+  rteSide=document.adoptNode(el);rteSide.classList.add("rte-side");document.body.appendChild(rteSide);rteSidePlace();return true};
+window.addEventListener("scroll",rteSidePlace,{passive:true});window.addEventListener("resize",rteSidePlace);setInterval(rteSidePlace,500);
 const fields=()=>{const urls=photos.map(p=>p.preview||p.url);const sp=+$("#e-split").value;return{title:$("#e-title").value.trim(),image:urls[0]||"",gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?(thumb.preview||thumb.url):""}};
 function preview(){if(!cur)return;$("#e-split-v").textContent=$("#e-split").value+" %";try{frame().postMessage({type:"lynx-preview",id:cur.id,data:fields()},location.origin)}catch(e){}}
 ["e-title","e-ratio","e-fit","e-box","e-split","e-tiles","e-video"].forEach(id=>$("#"+id).addEventListener("input",preview));
@@ -329,7 +350,7 @@ $("#resetP").onclick=async()=>{
   $("#resetP").disabled=false;
 };
 $("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
-$("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
+$("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";if(rteSide){rteSide.remove();rteSide=null}document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
 
 $("#addPend").onclick=async()=>{
   const id=$("#n-id").value.replace(/\D/g,""),name=$("#n-name").value.trim();
