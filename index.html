@@ -192,8 +192,9 @@ a{color:var(--cyan)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
 .card:hover{border-color:var(--pink);box-shadow:0 0 24px #ff2bd633}
-.thumb{aspect-ratio:16/10;background:radial-gradient(circle at 50% 60%,#2a0c3a,#07030d);display:grid;place-items:center;cursor:pointer;border:0;padding:0;width:100%}
-.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb{position:relative;overflow:hidden;aspect-ratio:16/10;background:radial-gradient(circle at 50% 60%,#2a0c3a,#07030d);display:grid;place-items:center;cursor:pointer;border:0;padding:0;width:100%}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.thumb img.ph{position:static;inset:auto}
 .thumb img.ph{width:46%;height:auto;object-fit:contain;mix-blend-mode:screen;opacity:.75}
 .card .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:16px;letter-spacing:.02em}
