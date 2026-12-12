@@ -129,6 +129,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <label for="e-title">Iný názov na webe <span class="help" id="e-title-h">(nepovinné – nechaj prázdne)</span></label>
         <input type="text" id="e-title">
         <div id="e-price-w" hidden><label for="e-price">Cena v teste adventu <span class="help">(len pre nevydaný produkt – 0 = FREE, prázdne = PAID)</span></label><input type="number" id="e-price" min="0" step="0.01" placeholder="napr. 0 alebo 4.99"></div>
+        <div id="e-pub-w" hidden><label for="e-pub">Čas zverejnenia v kalendári <span class="help" id="e-pub-h">(nepovinné – prázdne = predvolený čas)</span></label><input type="time" id="e-pub" style="width:100%;font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:dark"><p class="help">Dvierka sa otvoria v deň z názvu („Day 13“) o tomto čase (slovenský čas). Nastav v Tebexe rovnaký alebo skorší čas zverejnenia balíčka, inak budú dvierka ukazovať „Soon“.</p></div>
         <label>Náhľad v obchode <span class="help">(fotka na kartičke v zozname produktov – nemusí byť medzi fotkami nižšie)</span></label>
         <div class="photos" id="thumbBox"></div>
         <input type="file" id="tfile" accept="image/*" hidden>
@@ -172,6 +173,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <h2 style="margin-top:24px">Kalendár</h2>
         <label for="t-advt">Nadpis</label><input type="text" id="t-advt">
         <label for="t-adv">Text</label><textarea id="t-adv" style="min-height:80px"></textarea>
+        <label for="t-advtime">Predvolený čas otvárania dvierok <span class="help">(slovenský čas; balíček môže mať v úprave produktu vlastný čas)</span></label><input type="time" id="t-advtime" style="font:16px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:dark">
         <h2 style="margin-top:24px">Odkazy</h2>
         <label for="t-discord">Discord pozvánka</label><input type="text" id="t-discord">
         <h2 style="margin-top:24px">FAQ</h2>
@@ -228,7 +230,7 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-price").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,photos.map(p=>p.url||"new").join(",")].join("|");
+const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-price").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,$("#e-pub").value,photos.map(p=>p.url||"new").join(",")].join("|");
 let pageDirty=false,collectWait=null;
 const frame=()=>$("#pageFrame").contentWindow;
 // lišta na úpravu textu z náhľadu sa presunie sem, do prázdneho miesta vľavo od adminu, a ide so scrollom
@@ -275,6 +277,7 @@ function openEd(id){
   $("#ed-name").textContent=cur.name;
   $("#e-split").value=o.split||66;$("#e-tiles").value=o.tiles||"";$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
   {const pe=pend.some(p=>p.id==cur.id);$("#e-price-w").hidden=!pe;$("#delP").hidden=!pe;$("#resetP").hidden=pe}$("#e-price").value=o.price!=null?o.price:"";
+  {const dm=String(cur.name).match(/^\s*day\s*(\d{1,2})\b/i);$("#e-pub-w").hidden=!dm;$("#e-pub").value=o.publish||"";$("#e-pub-h").textContent=`(nepovinné – prázdne = predvolený čas ${content.advent?.time||"18:00"})`}
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   pageDirty=false;$("#pageFrame").src="./?edit&embed&v="+Date.now()+"#package-"+cur.id;document.body.classList.add("wide");
@@ -342,6 +345,7 @@ $("#saveP").onclick=async()=>{
     const urls=photos.map(p=>p.url);const sp=+$("#e-split").value;
     const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
     if(pend.some(p=>p.id==cur.id)){const pv=$("#e-price").value.trim();if(pv==="")entry.price=null;else entry.price=Math.max(0,Number(pv)||0)}
+    if(/^\s*day\s*\d{1,2}\b/i.test(cur.name))entry.publish=$("#e-pub").value||"";
     if(!page.skip)entry.blocks=page.blocks;
     if(page.description!==undefined)entry.description=page.description;
     if(!urls.length)entry.image="";
@@ -403,7 +407,7 @@ $("#saveS").onclick=async()=>{
 // ---------- texty ----------
 function renderTexts(){
   const c=content;$("#t-hero").value=c.hero?.text||"";$("#t-tags").value=(c.hero?.tags||[]).join(", ");
-  $("#t-advt").value=c.advent?.title||"";$("#t-adv").value=c.advent?.text||"";$("#t-discord").value=c.discord||"";
+  $("#t-advt").value=c.advent?.title||"";$("#t-adv").value=c.advent?.text||"";$("#t-advtime").value=c.advent?.time||"18:00";$("#t-discord").value=c.discord||"";
   renderFaq();
 }
 function renderFaq(){
@@ -417,7 +421,7 @@ $("#saveT").onclick=async()=>{
   try{
     const f=await getJson("content.json");const c=f.data||{};
     c.hero={...(c.hero||{}),text:$("#t-hero").value.trim(),tags:$("#t-tags").value.split(",").map(s=>s.trim()).filter(Boolean)};
-    c.advent={...(c.advent||{}),title:$("#t-advt").value.trim(),text:$("#t-adv").value.trim()};
+    c.advent={...(c.advent||{}),title:$("#t-advt").value.trim(),text:$("#t-adv").value.trim(),time:$("#t-advtime").value||"18:00"};
     c.discord=$("#t-discord").value.trim();
     c.faq=(content.faq||[]).filter(x=>x.q.trim());
     await putFile("content.json",b64enc(JSON.stringify(c,null,2)+"\n"),f.sha,"Texty webu");

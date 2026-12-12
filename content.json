@@ -10,7 +10,8 @@
   },
   "advent": {
     "title": "Winter Advent",
-    "text": "A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one."
+    "text": "A special St. Nicholas drop on 6 December, then a new winter item every day from 13 to 24 December. Some days are free, some are paid. Come back daily so you don't miss one.",
+    "time": "18:00"
   },
   "faq": [
     {

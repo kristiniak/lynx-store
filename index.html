@@ -390,7 +390,7 @@ const CONFIG = {
    It shows in the calendar, in its own category and under "Advent Calendar".
    Calendar days: 6 (St. Nicholas) and 13 to 24 December.
    Photo, price (0 = free) and file all come from the Tebex package.
-   A package stays hidden until its day arrives.
+   A package stays hidden until its day arrives (at 18:00 Bratislava time, or the time set in admin).
    PAID + FREE BONUS: give one day 2 packages, e.g. "Day 13 - Winter Pack" (paid)
    and "Day 13 - Snow Globe" (price 0). The door then shows the paid pack with a
    "+ FREE BONUS" badge and its page gets a "Get free bonus" box. */
@@ -433,6 +433,13 @@ const TEST=new URLSearchParams(location.search).has("advtest");
 let testDay=6;
 const today=()=>{if(TEST)return testDay;if(EDIT)return 24;const n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,Y=CONFIG.ADVENT_YEAR;
   if(y<Y||(y===Y&&m<CONFIG.ADVENT_MONTH))return 0;if(y===Y&&m===CONFIG.ADVENT_MONTH)return n.getDate();return 99}; // 99 = po advente, všetko vydané
+/* ČAS OTVORENIA DVIEROK: predvolene 18:00 (admin → Texty webu → Kalendár), alebo vlastný čas pri balíčku (admin → produkt → Čas zverejnenia).
+   Čas je vždy slovenský (Bratislava, v decembri UTC+1), takže dvierka sa otvoria všetkým naraz. */
+let DEF_TIME="18:00";
+const hm=t=>{const m=String(t||"").match(/^(\d{1,2}):(\d{2})$/);return m&&+m[1]<24&&+m[2]<60?[+m[1],+m[2]]:null};
+const dayTime=day=>{for(const o of Object.values(OVR))if(o&&advDay({name:o._nazov||""})===day&&hm(o.publish))return o.publish;return DEF_TIME};
+const relAt=day=>{const[h,mi]=hm(dayTime(day))||[18,0];return Date.UTC(CONFIG.ADVENT_YEAR,CONFIG.ADVENT_MONTH-1,day,h-1,mi)};
+const dayRel=day=>TEST?day<=testDay:EDIT?true:Date.now()>=relAt(day);
 const advLive=()=>{if(EDIT&&!TEST)return true;const d=today();return d>0&&d<=CONFIG.ADVENT_HIDE_AFTER};
 let advPk=[];
 /* deň → hlavný balíček (platený, ak existuje) + free bonus (0 €), ak sú v ten deň oba */
@@ -468,7 +475,7 @@ function setData(data){
       if(i%3&&!all.some(p=>p._day===day&&!Number(p.total_price)))all.push({id:910000+day,name:`Day ${day} - Test bonus ${day}`,total_price:0,base_price:0,currency:"EUR",image:`assets/packages/${IM[(i+3)%IM.length]}.jpg`,description:"<p>Testovací free bonus.</p>",_cat:SEASON,_sub:ADV,_day:day,_seas:[ADV]})})}
   const preD=new Set(all.filter(p=>p._pre).map(p=>p._day));
   advPk=all.filter(p=>p._day&&(p._pre||!preD.has(p._day))); // v teste: deň s nevydaným balíčkom ukáže len nevydané
-  pk=all.filter(p=>!p._day||p._day<=d);
+  pk=all.filter(p=>!p._day||dayRel(p._day));
   const names=[...new Set(pk.map(p=>p._cat))].filter(n=>n!==SEASON);
   if(pk.some(p=>p._seas.length))names.push(SEASON);
   cats=names.map(n=>({name:n}));
@@ -601,7 +608,7 @@ function advent(){
   const d=today(),on=advLive();
   $("#advent").hidden=!on;$("#advCta").hidden=!on;document.querySelectorAll('.nav a[href="#advent"]').forEach(a=>a.hidden=!on);
   if(!on)return;
-  $("#adv").innerHTML=DAYS.map(day=>{const nick=day===6,rel=day<=d,dp=rel?dayPk(day):{},p=dp.main,bn=dp.bonus,now=rel&&day===d;
+  $("#adv").innerHTML=DAYS.map(day=>{const nick=day===6,rel=dayRel(day),dp=rel?dayPk(day):{},p=dp.main,bn=dp.bonus,now=rel&&day===d;
     const free=p&&!Number(p.total_price),op=p&&advOpened.includes(p.id);
     const img=p&&(p._thumb||p.image),tag=p?`<span class="tag${free?"":" p"}">${free?"FREE":"PAID"}</span>`+(bn?`<span class="tag bn">🎁 +FREE</span>`:""):"";
     const st=!rel?LOCK:!p?"<small>Soon</small>":"";
@@ -626,15 +633,15 @@ function openDoor(btn,p){
 let advTick;
 function advBanner(){
   const sub=$("#advSub"),live=$("#advLive");if(!sub)return;clearInterval(advTick);
-  const d=today(),dp=DAYS.includes(d)?dayPk(d):{},tp=dp.main;
+  const d=today(),dp=DAYS.includes(d)&&dayRel(d)?dayPk(d):{},tp=dp.main;
   live.hidden=!(tp&&!advOpened.includes(tp.id));
   if(tp){sub.innerHTML=advOpened.includes(tp.id)?`Today: <em>${esc(advTitle(tp))}</em>`:`Door <em>${d}</em> is ready — ${dp.bonus?"new drop + free bonus":Number(tp.total_price)?"new drop":"free gift"} inside!`;return}
   if(d>24){sub.innerHTML="Missed a day? <em>All doors are open</em>";return}
-  const nx=DAYS.find(x=>x>d);
+  const nx=DAYS.find(x=>!dayRel(x));
   if(TEST&&nx){sub.innerHTML=`Next door: <em>${nx}</em> (test)`;return}
-  if(DAYS.includes(d)){sub.innerHTML=`Door <em>${d}</em> opens soon`;return}
+  if(DAYS.includes(d)&&dayRel(d)){sub.innerHTML=`Door <em>${d}</em> opens soon`;return}
   if(!nx)return;
-  const target=new Date(CONFIG.ADVENT_YEAR,CONFIG.ADVENT_MONTH-1,nx);
+  const target=new Date(relAt(nx));
   const draw=()=>{let ms=target-new Date();if(ms<=0){clearInterval(advTick);load();return}
     const s=Math.floor(ms/1e3),D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),S=s%60,z=n=>String(n).padStart(2,"0");
     sub.innerHTML=`Door <em>${nx}</em> opens in <em>${D?D+"d ":""}${z(H)}h ${z(M)}m${D?"":" "+z(S)+"s"}</em>`};
@@ -788,6 +795,7 @@ async function loadContent(){
     if(Array.isArray(c.hero&&c.hero.tags))$("#tags").innerHTML=c.hero.tags.map(t=>`<span>${esc(t)}</span>`).join("");
     if(Array.isArray(c.faq))$("#faqList").innerHTML=c.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
     if(c.discord)$("#discordLink").href=c.discord;
+    if(hm(c.advent&&c.advent.time))DEF_TIME=c.advent.time;
   }catch(e){}
 }
 window.LYNX={ovr:()=>OVR,rerender:()=>route(),preview:(id,data)=>{PREV=data?{id,data}:null;const m=location.hash.match(/^#package-(\d+)$/);if(m&&m[1]==String(id))showProduct(id)}};
