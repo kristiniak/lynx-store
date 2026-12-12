@@ -242,11 +242,17 @@ function rteSidePlace(){
   const h=rteSide.offsetHeight;let top=Math.max(16,fr.top);top=Math.min(top,Math.max(16,fr.bottom-h));
   rteSide.style.top=top+"px";
 }
+// keď vľavo nie je dosť miesta, admin sa odsunie doprava, aby lišta nič neprekrývala
+function rteSideRoom(){
+  const b=document.body;if(!rteSide||!document.body.contains(rteSide)||$("#editor").hidden){b.style.paddingLeft="";return}
+  const need=(rteSide.offsetWidth||200)+34,w=$(".wrap");b.style.paddingLeft="";
+  for(let i=0;i<8;i++){const d=need-w.getBoundingClientRect().left;if(d<=0.5)break;b.style.paddingLeft=(parseFloat(b.style.paddingLeft)||0)+Math.ceil(d)+"px"}
+  rteSidePlace()}
 window.lynxRteMount=el=>{
-  const w=$(".wrap");if(!w||w.getBoundingClientRect().left<240)return false;
+  const w=$(".wrap");if(!w)return false;
   if(rteSide&&rteSide!==el)rteSide.remove();
-  rteSide=document.adoptNode(el);rteSide.classList.add("rte-side");document.body.appendChild(rteSide);rteSidePlace();return true};
-window.addEventListener("scroll",rteSidePlace,{passive:true});window.addEventListener("resize",rteSidePlace);setInterval(rteSidePlace,500);
+  rteSide=document.adoptNode(el);rteSide.classList.add("rte-side");document.body.appendChild(rteSide);rteSideRoom();return true};
+window.addEventListener("scroll",rteSidePlace,{passive:true});window.addEventListener("resize",rteSideRoom);setInterval(rteSidePlace,500);
 const fields=()=>{const urls=photos.map(p=>p.preview||p.url);const sp=+$("#e-split").value;return{title:$("#e-title").value.trim(),image:urls[0]||"",gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?(thumb.preview||thumb.url):""}};
 function preview(){if(!cur)return;$("#e-split-v").textContent=$("#e-split").value+" %";try{frame().postMessage({type:"lynx-preview",id:cur.id,data:fields()},location.origin)}catch(e){}}
 ["e-title","e-ratio","e-fit","e-box","e-split","e-tiles","e-video"].forEach(id=>$("#"+id).addEventListener("input",preview));
@@ -350,7 +356,7 @@ $("#resetP").onclick=async()=>{
   $("#resetP").disabled=false;
 };
 $("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
-$("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";if(rteSide){rteSide.remove();rteSide=null}document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
+$("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";if(rteSide){rteSide.remove();rteSide=null}document.body.style.paddingLeft="";document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
 
 $("#addPend").onclick=async()=>{
   const id=$("#n-id").value.replace(/\D/g,""),name=$("#n-name").value.trim();
