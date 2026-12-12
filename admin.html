@@ -146,7 +146,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <h2 style="margin-top:28px">Stránka produktu – živý náhľad</h2>
         <p class="help">Tu vidíš stránku tak, ako ju uvidia zákazníci, a všetky zmeny hore sa tu hneď ukážu. Popis a bloky (text, obrázky, video…) upravuješ priamo v nej – klikni do textu, bloky ťahaj za ⠿⠿. Všetko uložíš jedným tlačidlom Uložiť.</p>
         <iframe id="pageFrame" title="Stránka produktu" style="width:100%;height:85vh;border:2px solid var(--line);border-radius:14px;background:#07030d;display:block"></iframe>
-        <div class="actions savebar"><button class="btn" id="saveP">Uložiť všetko</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button><span class="help" id="saveSt"></span></div>
+        <div class="actions savebar"><button class="btn" id="saveP">Uložiť všetko</button><button class="btn ghost" id="resetP">Vrátiť na Tebex</button><button class="btn ghost" id="delP" hidden style="border-color:#ff4d6d;color:#ff4d6d">🗑 Zmazať produkt</button><span class="help" id="saveSt"></span></div>
       </div>
     </section>
 
@@ -274,7 +274,7 @@ function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};thumb=o.thumb?{url:o.thumb}:null;pasteTo="photos";
   $("#ed-name").textContent=cur.name;
   $("#e-split").value=o.split||66;$("#e-tiles").value=o.tiles||"";$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
-  $("#e-price-w").hidden=!pend.some(p=>p.id==cur.id);$("#e-price").value=o.price!=null?o.price:"";
+  {const pe=pend.some(p=>p.id==cur.id);$("#e-price-w").hidden=!pe;$("#delP").hidden=!pe;$("#resetP").hidden=pe}$("#e-price").value=o.price!=null?o.price:"";
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   pageDirty=false;$("#pageFrame").src="./?edit&embed&v="+Date.now()+"#package-"+cur.id;document.body.classList.add("wide");
@@ -359,6 +359,13 @@ $("#resetP").onclick=async()=>{
   $("#resetP").disabled=false;
 };
 $("#plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)openEd(b.dataset.id)});
+$("#delP").onclick=async()=>{
+  if(!cur)return;
+  if(!confirm("Naozaj zmazať „"+cur.name+"“ z webu?\n\nZmažú sa všetky jeho úpravy (fotky, popis, stránka, cena v teste). Na Tebexe sa nič nemení.\nTento krok sa nedá vrátiť."))return;
+  $("#delP").disabled=true;
+  try{const id=cur.id,nm=cur.name;await writeOvr(d=>{delete d[String(id)];delete d[nm]},"Zmazaný produkt: "+nm);photos=[];thumb=null;pageDirty=false;edSnap=snap();$("#back").click();renderList();msg("Produkt zmazaný ✔","ok")}catch(e){msg(e.message,"err")}
+  $("#delP").disabled=false;
+};
 $("#back").onclick=()=>{if(unsaved()&&!confirm("Máš neuložené zmeny. Naozaj odísť bez uloženia?"))return;$("#pageFrame").src="about:blank";if(rteSide){rteSide.remove();rteSide=null}document.body.style.paddingLeft="";document.body.classList.remove("wide");$("#editor").hidden=true;$("#products").hidden=false;msg("")};
 
 $("#addPend").onclick=async()=>{
