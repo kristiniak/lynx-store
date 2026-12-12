@@ -294,7 +294,25 @@
     "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Corset for MP Female</span></p><p><span style=\"color:rgb(34, 211, 255)\"><p style=\"text-align:center\">♥<span style=\"color:rgb(246, 238, 254)\"> 2 textures</span></p></span></p>"
   },
   "7874227": {
-    "_nazov": "Day 14 - Chokers"
+    "_nazov": "Day 14 - Chokers",
+    "title": "Chokers",
+    "image": "assets/packages/day-14-chokers-1797092761155.jpg",
+    "gallery": [
+      "assets/packages/day-14-chokers-1797092763456.jpg"
+    ],
+    "ratio": "",
+    "fit": "",
+    "box": "below",
+    "split": 52,
+    "tiles": "",
+    "video": "",
+    "thumb": "assets/packages/day-14-chokers-nahlad-1797092765394.jpg",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><div style=\"text-align:center\"><br></div><div><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 2 Choker Styles for MP Female</span></p><span style=\"color:rgb(34, 211, 255)\"><p style=\"text-align:center\">♥<span style=\"color:rgb(246, 238, 254)\"> Style 1 - 21 textures</span></p></span><span style=\"color:rgb(34, 211, 255)\"><p style=\"text-align:center\">♥<span style=\"color:rgb(246, 238, 254)\"> Style 2 - 12 textures</span></p></span></div>"
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
