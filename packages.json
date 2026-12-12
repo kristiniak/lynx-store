@@ -275,7 +275,23 @@
     "description": "<h3><p style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214);font-family:Orbitron;font-size:17px;font-weight:normal\">What you get<br><br></span></p></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Male / Female</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 15 Textures</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> LODs - High, Medium, Low</span></p>"
   },
   "7874128": {
-    "_nazov": "Day 13 - Corset"
+    "_nazov": "Day 13 - Corset",
+    "title": "Corset",
+    "image": "assets/packages/day-13-corset-1797091507727.jpg",
+    "gallery": [],
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "assets/packages/day-13-corset-nahlad-1797091509734.jpg",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Corset for MP Female</span></p><p><span style=\"color:rgb(34, 211, 255)\"><p style=\"text-align:center\">♥<span style=\"color:rgb(246, 238, 254)\"> 2 textures</span></p></span></p>"
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
