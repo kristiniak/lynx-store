@@ -128,6 +128,7 @@ select{font:16px Rajdhani,sans-serif;padding:8px 10px;border-radius:10px;border:
         <h2 id="ed-name" style="margin-top:16px"></h2>
         <label for="e-title">Iný názov na webe <span class="help" id="e-title-h">(nepovinné – nechaj prázdne)</span></label>
         <input type="text" id="e-title">
+        <div id="e-price-w" hidden><label for="e-price">Cena v teste adventu <span class="help">(len pre nevydaný produkt – 0 = FREE, prázdne = PAID)</span></label><input type="number" id="e-price" min="0" step="0.01" placeholder="napr. 0 alebo 4.99"></div>
         <label>Náhľad v obchode <span class="help">(fotka na kartičke v zozname produktov – nemusí byť medzi fotkami nižšie)</span></label>
         <div class="photos" id="thumbBox"></div>
         <input type="file" id="tfile" accept="image/*" hidden>
@@ -227,7 +228,7 @@ async function loadPkgs(){
 }
 const ovrOf=p=>ovr[String(p.id)]||ovr[p.name]||null;
 let pend=[],edSnap="";
-const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,photos.map(p=>p.url||"new").join(",")].join("|");
+const snap=()=>[thumb?(thumb.url||"new"):"",$("#e-title").value,$("#e-price").value,$("#e-ratio").value,$("#e-video").value,$("#e-fit").value,$("#e-box").value,$("#e-split").value,$("#e-tiles").value,photos.map(p=>p.url||"new").join(",")].join("|");
 let pageDirty=false,collectWait=null;
 const frame=()=>$("#pageFrame").contentWindow;
 // lišta na úpravu textu z náhľadu sa presunie sem, do prázdneho miesta vľavo od adminu, a ide so scrollom
@@ -273,6 +274,7 @@ function openEd(id){
   cur=allP().find(p=>p.id==id);const o=ovrOf(cur)||{};thumb=o.thumb?{url:o.thumb}:null;pasteTo="photos";
   $("#ed-name").textContent=cur.name;
   $("#e-split").value=o.split||66;$("#e-tiles").value=o.tiles||"";$("#e-split-v").textContent=$("#e-split").value+" %";$("#e-title").value=o.title||"";$("#e-ratio").value=o.ratio||"";$("#e-fit").value=o.fit||"";$("#e-box").value=o.box||"";$("#e-video").value=o.video||"";$("#e-title").placeholder=cur.name;
+  $("#e-price-w").hidden=!pend.some(p=>p.id==cur.id);$("#e-price").value=o.price!=null?o.price:"";
   $("#e-title-h").textContent=pend.some(p=>p.id==cur.id)?"(nepovinné – názov už máš zadaný, nechaj prázdne)":"(nepovinné – prázdne = názov z Tebexu)";
   photos=[o.image||cur.image,...(o.gallery||[])].filter(Boolean).map(u=>({url:u}));
   pageDirty=false;$("#pageFrame").src="./?edit&embed&v="+Date.now()+"#package-"+cur.id;document.body.classList.add("wide");
@@ -339,6 +341,7 @@ $("#saveP").onclick=async()=>{
     msg("Ukladám…");
     const urls=photos.map(p=>p.url);const sp=+$("#e-split").value;
     const entry={title:$("#e-title").value.trim(),image:urls[0]===cur.image?"":(urls[0]||""),gallery:urls.slice(1),ratio:$("#e-ratio").value,fit:$("#e-fit").value,box:$("#e-box").value,split:sp===66?"":sp,tiles:$("#e-tiles").value,video:$("#e-video").value.trim(),thumb:thumb?thumb.url:""};
+    if(pend.some(p=>p.id==cur.id)){const pv=$("#e-price").value.trim();if(pv==="")entry.price=null;else entry.price=Math.max(0,Number(pv)||0)}
     if(!page.skip)entry.blocks=page.blocks;
     if(page.description!==undefined)entry.description=page.description;
     if(!urls.length)entry.image="";
