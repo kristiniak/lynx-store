@@ -317,6 +317,26 @@
     ],
     "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><div style=\"text-align:center\"><br></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Formal set for MP Female</span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 23 textures each</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\">Credits &amp; Original Creator<br><br></span></h3><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">This item is a conversion of the Rosalie Collection originally created by BlueRose Sims for The Sims 4</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">Original creator: </span><span style=\"color:rgb(34, 211, 255)\">BlueRose Sims</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">All credits for the original design and assets go to the original creator.</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">FiveM conversion by </span><span style=\"color:rgb(34, 211, 255)\"><b>LYNX STORE</b></span><span style=\"color:rgb(246, 238, 254)\">.</span></div>"
   },
+  "7884833": {
+    "_nazov": "Day 16 - Male Scarf",
+    "title": "",
+    "image": "assets/packages/day-16-male-scarf-1797449076053.jpg",
+    "gallery": [],
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/859f6bb14cdbb3440a271cf78b498f05ad609871.jpg",
+    "publish": "",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p style=\"text-align:center\"><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Scarf for MP Male</span></p><p><span style=\"color:rgb(34, 211, 255)\"><p style=\"text-align:center\">♥<span style=\"color:rgb(246, 238, 254)\"> 25 textures&nbsp;</span></p></span></p>"
+  },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
     "image": "",
