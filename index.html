@@ -194,6 +194,7 @@ a{color:var(--cyan)}
 .card:hover{border-color:var(--pink);box-shadow:0 0 24px #ff2bd633}
 .thumb{position:relative;overflow:hidden;aspect-ratio:1;background:radial-gradient(circle at 50% 60%,#2a0c3a,#07030d);display:grid;place-items:center;cursor:pointer;border:0;padding:0;width:100%}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.thumb img.fill{object-fit:cover}
 .thumb img.ph{position:static;inset:auto}
 .thumb img.ph{width:46%;height:auto;object-fit:contain;mix-blend-mode:screen;opacity:.75}
 .card .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -447,6 +448,8 @@ const dayPk=day=>{const l=advPk.filter(x=>x._day==day),main=l.find(x=>Number(x.t
   return {main,bonus:main&&Number(main.total_price)?l.find(x=>x!==main&&!Number(x.total_price)):null}};
 let cats=[],pk=[],cat="All",sub="",openDD=null,q="",basket=null,demoCart=store.get("lynx_demo_cart")||[];
 
+/* náhľad, ktorý je takmer štvorec (napr. 1024×910), vyplní celé políčko; výrazne širšie/vyššie fotky ostanú celé */
+document.addEventListener("load",e=>{const i=e.target;if(i.matches&&i.matches(".thumb img:not(.ph)")){const r=i.naturalWidth/i.naturalHeight;i.classList.toggle("fill",r>.8&&r<1.25)}},true);
 const subsOf=n=>n===SEASON?[ADV,...GROUPS.map(g=>g.name)].filter((x,i,a)=>a.indexOf(x)===i&&pk.some(p=>p._seas.includes(x))):[...new Set(pk.filter(p=>p._cat===n&&p._sub).map(p=>p._sub))];
 function render(){
   $("#filters").innerHTML=["All",...cats.map(c=>c.name)].map(n=>{const sl=n==="All"?[]:subsOf(n);
