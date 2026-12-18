@@ -499,6 +499,9 @@ function applyOne(p,o){
 const applyOvr=data=>{data.forEach(c=>(c.packages||[]).forEach(p=>applyOne(p,OVR[String(p.id)]||OVR[p.name])));return data};
 let PREV=null; // živý náhľad z adminu (neuložené zmeny)
 async function loadOvr(){try{const r=await fetch("packages.json",{cache:"no-store"});if(r.ok)OVR=await r.json()}catch(e){}}
+/* otvorená stránka si každé 2 minúty skontroluje zmeny z adminu (napr. nový čas zverejnenia) a prepočíta odpočet */
+if(!EDIT)setInterval(async()=>{if(document.hidden)return;const old=JSON.stringify(OVR);await loadOvr();if(JSON.stringify(OVR)!==old&&lastData.length){setData(applyOvr(lastData))}},120000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!EDIT&&lastData.length){const old=JSON.stringify(OVR);loadOvr().then(()=>{if(JSON.stringify(OVR)!==old){setData(applyOvr(lastData))}})}});
 const contentReady=loadContent();
 async function load(){
   await Promise.all([loadOvr(),contentReady]);
