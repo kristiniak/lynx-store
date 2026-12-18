@@ -359,7 +359,25 @@
     "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Scarf for MP Female</span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 25 textures&nbsp;</span></div>"
   },
   "7888739": {
-    "_nazov": "Day 18 - Christmas male set"
+    "_nazov": "Day 18 - Christmas male set",
+    "title": "Christmas male set",
+    "image": "assets/packages/day-18-christmas-male-set-1797607516627.jpg",
+    "gallery": [],
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "assets/packages/day-18-christmas-male-set-nahlad-1797607519231.jpg",
+    "price": 0,
+    "publish": "20:00",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Formal set for MP Female</span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 23 textures each</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">Credits &amp; Original Creator</span></span></h3><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">This item is a conversion of the Winter chic collection - Jeremy outfit originally created by BlueRose Sims for The Sims 4</span></div><div style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">Original creator:</span><span style=\"color:rgb(246, 238, 254)\"> BlueRose Sims</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">All credits for the original design and assets go to the original creator.</span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></div><div style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">FiveM conversion by <b>LYNX STORE</b>.</span></div>"
   },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
