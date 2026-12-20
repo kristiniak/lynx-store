@@ -399,6 +399,26 @@
     ],
     "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Scarf for MP Male</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 9 textures&nbsp;</span></p>"
   },
+  "7894338": {
+    "_nazov": "Day 20 - Female Scarf 2",
+    "title": "",
+    "image": "assets/packages/day-20-female-scarf-2-1797792392742.jpg",
+    "gallery": [],
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/9362793672f7b97ee36de72c28788c653d082151.jpg",
+    "publish": "",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Scarf for MP Female</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\">&nbsp;9 textures&nbsp;</span></p>"
+  },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
     "image": "",
