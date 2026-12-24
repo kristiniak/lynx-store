@@ -479,6 +479,26 @@
     ],
     "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get</span></span></h3><p><br></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> Winter dress for MP Female</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥ </span><span style=\"color:rgb(246, 238, 254)\">16 textures</span></p><p style=\"text-align:center\"><br></p><h3 style=\"text-align:center\"><strong><span style=\"font-family:Orbitron\"><span style=\"color:rgb(255, 43, 214)\">Credits &amp; Original Creator</span></span></strong></h3><p><br></p><p style=\"color:rgb(246, 238, 254);text-align:center\">This item is a conversion of the <strong>Winter chic collection - Blair Winter Dress</strong> originally created by <strong>BlueRose Sims</strong> for The Sims 4.</p><p style=\"color:rgb(246, 238, 254);text-align:center\">Original creator: <a href=\"https://www.tumblr.com/bluerose-sims\" target=\"_blank\" rel=\"noopener\">BlueRose Sims</a></p><p style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\"><br></span></p><p style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">All credits for the original design and assets go to the original creator.</span></p><p style=\"text-align:center\"><span style=\"color:rgb(246, 238, 254)\">FiveM conversion by </span><span style=\"color:rgb(34, 211, 255)\"><b>LYNX STORE</b></span><span style=\"color:rgb(246, 238, 254)\">.</span></p>"
   },
+  "7907202": {
+    "_nazov": "Day 24 - Christmas Props Set",
+    "title": "",
+    "image": "assets/packages/day-24-christmas-props-set-1798141844663.jpg",
+    "gallery": [],
+    "ratio": "",
+    "fit": "",
+    "box": "",
+    "split": "",
+    "tiles": "",
+    "video": "",
+    "thumb": "https://dunb17ur4ymx4.cloudfront.net/packages/images/2054e3bf6c4ac632a5869057d77c03314b3170e5.png",
+    "publish": "",
+    "blocks": [
+      {
+        "type": "desc"
+      }
+    ],
+    "description": "<h3 style=\"text-align:center\"><span style=\"color:rgb(255, 43, 214)\"><span style=\"font-family:Orbitron\">What you get<br><br></span></span></h3><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> 6 props</span></p><p style=\"text-align:center\"><span style=\"color:rgb(34, 211, 255)\">♥</span><span style=\"color:rgb(246, 238, 254)\"> All LODs</span></p><p style=\"text-align:center\"><strong><span style=\"color:rgb(246, 238, 254)\">After December 26, these props will only be available as part of a paid pack and will no longer be fre</span>e.</strong></p>"
+  },
   "_navod": "Nazov balicka musi byt presne ako v Tebexe. image = hlavna fotka, gallery = dalsie fotky, description = popis (prazdny riadok = novy odsek). Prazdne \"\" = pouzije sa to z Tebexu. Fotky nahraj do assets/packages/.",
   "[OPEN] K9/CIV Rottweiler (Chop puppy)": {
     "image": "",
